@@ -1,0 +1,28 @@
+[project]
+name = "agent-tsukaima"
+version = "0.1.0"
+description = "Controllable multimodal weekly report agent"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.12"
+dependencies = ["tsukaima"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.uv.workspace]
+members = ["packages/core"]
+
+[tool.uv.sources]
+tsukaima = { workspace = true }
+
+[tool.ruff]
+target-version = "py312"
+src = ["packages/core/src", "packages/core/tests", "scripts/lib"]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages/core/tests"]

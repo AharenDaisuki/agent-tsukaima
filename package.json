@@ -1,0 +1,9 @@
+{
+  "name": "agent-tsukaima",
+  "private": true,
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "studio": "pnpm --filter @tsukaima/render studio",
+    "typecheck": "pnpm --filter @tsukaima/render typecheck"
+  }
+}

@@ -1,0 +1,25 @@
+---
+description: Keep Python code out of shell scripts
+globs: **/*.sh
+alwaysApply: false
+---
+
+# No Python code in shell scripts
+
+- Do not embed Python in shell scripts with heredocs, `python -c`, or `python -`.
+- Put Python logic in a standalone `.py` module. The shell script only runs the Python command and passes arguments.
+- Put Python helpers for installation and environment setup in `scripts/lib/`. They may run in an empty virtual environment, so use only the standard library.
+- Add dependency checks for the install scripts to `scripts/lib/dependency_check.py`.
+
+```bash
+# BAD
+missing="$("$VENV_PYTHON" - <<'PY'
+import tomllib
+...
+PY
+)"
+missing="$(python3 -c 'import tomllib; ...')"
+
+# GOOD
+missing="$("$VENV_PYTHON" "$SCRIPTS_DIR/lib/dependency_check.py" missing-dep packages/core/pyproject.toml)"
+```
