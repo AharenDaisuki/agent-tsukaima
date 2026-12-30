@@ -25,4 +25,5 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
-testpaths = ["packages/core/tests"]
+testpaths = ["packages/core/tests", "topics/*/tests"]
+addopts = "--import-mode=importlib"

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "description": "Bars.",
+  "visuals": [
+    {
+      "kind": "chart",
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "values"
+        ]
+      }
+    }
+  ]
+}

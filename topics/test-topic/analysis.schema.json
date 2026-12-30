@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "ranking": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 1
+    },
+    "highlights": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "extra_a": {
+      "type": "string"
+    },
+    "extra_b": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

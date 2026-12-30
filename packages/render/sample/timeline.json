@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "topic_id": "sample",
+  "episode_id": "sample",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "target_duration_sec": {
+    "min": 5.0,
+    "max": 10.0
+  },
+  "assets": {},
+  "audio_path": null,
+  "scenes": [
+    {
+      "id": "intro",
+      "segment": null,
+      "narration": "Run tsukaima preview --fixture to preview your own timeline.",
+      "template": "title",
+      "visuals": [
+        {
+          "kind": "text",
+          "role": null,
+          "asset_id": null,
+          "caption": "Tsukaima",
+          "credit": null,
+          "data": {
+            "subtitle": "Default preview"
+          }
+        }
+      ],
+      "bgm_mood": null,
+      "transition": "fade",
+      "audio_path": null,
+      "duration_ms": 3000,
+      "words": [],
+      "duration_frames": 90
+    },
+    {
+      "id": "outro",
+      "segment": null,
+      "narration": "",
+      "template": "closing",
+      "visuals": [
+        {
+          "kind": "text",
+          "role": null,
+          "asset_id": null,
+          "caption": "Goodbye",
+          "credit": null,
+          "data": {
+            "subtitle": "Tsukaima"
+          }
+        }
+      ],
+      "bgm_mood": null,
+      "transition": "fade",
+      "audio_path": null,
+      "duration_ms": 3000,
+      "words": [],
+      "duration_frames": 90
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "colors": {
+    "background": "#111111",
+    "panel": "#222222",
+    "text": "#f5f5f5",
+    "muted": "#a3a3a3",
+    "accent": "#60a5fa",
+    "secondary": "#737373",
+    "positive": "#4ade80",
+    "negative": "#f87171"
+  },
+  "background": "#111111",
+  "font_family": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+  "narration": {
+    "height": 220,
+    "font_size": 38,
+    "background": "rgba(0,0,0,0.55)"
+  },
+  "transition_ms": 330
+}

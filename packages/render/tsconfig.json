@@ -9,7 +9,14 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "lib": ["DOM", "ES2022"]
+    "resolveJsonModule": true,
+    "lib": ["DOM", "ES2022"],
+    "paths": {
+      "@tsukaima/sdk": ["./src/sdk.ts"],
+      "remotion": ["./node_modules/remotion"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"]
+    }
   },
-  "include": ["src", "remotion.config.ts"]
+  "include": ["src", "templates", "remotion.config.ts"]
 }

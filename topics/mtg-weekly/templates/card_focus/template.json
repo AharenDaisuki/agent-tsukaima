@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "description": "One full card image with supporting stats.",
+  "visuals": [
+    {
+      "kind": "image",
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string"
+          },
+          "archetype": {
+            "type": "string"
+          },
+          "play_rate_pct": {
+            "type": "number"
+          },
+          "delta_pct": {
+            "type": "number"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "rules": [
+        {
+          "description": "A cropped card image must show the artist's name.",
+          "schema": {
+            "if": {
+              "properties": {
+                "asset": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "properties": { "image_kind": { "const": "art_crop" } },
+                      "required": ["image_kind"]
+                    }
+                  },
+                  "required": ["metadata"]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "visual": {
+                  "properties": { "credit": { "type": "string", "pattern": "\\S" } },
+                  "required": ["credit"]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

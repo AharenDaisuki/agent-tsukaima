@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "topic_id": "test-topic",
+  "episode_id": "one",
+  "width": 640,
+  "height": 360,
+  "target_duration_sec": {
+    "min": 60,
+    "max": 120
+  },
+  "assets": {
+    "dot": {
+      "path": "test/dot-e392dad8b08599f7/media.png",
+      "media_type": "image/png",
+      "source_url": "https://example.com/dot",
+      "credit": "Someone",
+      "license": "CC0-1.0",
+      "scope": "shared"
+    },
+    "spot": {
+      "path": "spot.png",
+      "media_type": "image/png"
+    }
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "segment": null,
+      "narration": "Hello.",
+      "template": "title",
+      "transition": "fade",
+      "visuals": [
+        {
+          "kind": "text",
+          "caption": "Example"
+        }
+      ],
+      "duration_ms": 1000,
+      "duration_frames": 30
+    },
+    {
+      "id": "rank",
+      "segment": "ranking",
+      "narration": "Hello.",
+      "template": "bars",
+      "transition": "zoom",
+      "visuals": [
+        {
+          "kind": "chart",
+          "data": {
+            "values": [
+              3,
+              2,
+              1
+            ]
+          }
+        }
+      ],
+      "duration_ms": 1000,
+      "duration_frames": 30
+    },
+    {
+      "id": "pair",
+      "segment": "highlight",
+      "narration": "Hello.",
+      "template": "pair",
+      "transition": "fade",
+      "visuals": [
+        {
+          "kind": "portrait",
+          "role": "left",
+          "asset_id": "dot"
+        },
+        {
+          "kind": "portrait",
+          "role": "right",
+          "asset_id": "spot"
+        }
+      ],
+      "duration_ms": 1000,
+      "duration_frames": 30
+    }
+  ]
+}

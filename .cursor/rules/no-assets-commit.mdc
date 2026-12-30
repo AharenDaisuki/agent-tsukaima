@@ -1,0 +1,28 @@
+---
+description: Never commit or push assets that belong to a specific business topic
+alwaysApply: true
+---
+
+# Keep business assets out of git
+
+Assets for a specific topic, such as `mtg-weekly`, are outside the scope of this repository. Never commit them or push them to GitHub.
+
+- This covers media and data caches downloaded or generated for a topic, including images, audio, video, and downloaded datasets. It applies to both reusable assets and assets made for one episode.
+- Store these assets in a directory outside the repository and link it into the project with a relative symlink at `assets/<topic>`. Reusable assets go in `shared/` through `AssetStore`, and per-episode assets go in `episodes/<episode>/`.
+- Ignore the symlink itself in `.gitignore`. Leave off the trailing `/`, because a pattern ending in `/` does not match a symlink.
+- Do not work around the ignore rules with `git add -f`, copies in other directories, or encoded content such as base64.
+- Do not write absolute local paths to these assets into tracked files.
+- Topic code and configuration in `topics/<topic>/`, and sample JSON and scripts in `fixtures/<topic>/`, may be committed. Small assets made only for the neutral test topic may be committed in `assets/test-topic/`.
+- Before committing, check `git diff --cached --name-only` and unstage any business asset or symlink to one.
+- The pre-commit hook in `scripts/lib/asset_guard.py` only rejects paths under `assets/`, so check other directories yourself. Do not bypass it with `--no-verify` or loosen it or `.gitignore` to admit business assets.
+
+```bash
+# BAD
+cp card.png fixtures/mtg-weekly/card.png
+git add -f assets/mtg-weekly
+
+# GOOD
+mv narration.m4a ../mtg-weekly/episodes/sample/
+ln -s ../../mtg-weekly assets/mtg-weekly
+git check-ignore assets/mtg-weekly
+```

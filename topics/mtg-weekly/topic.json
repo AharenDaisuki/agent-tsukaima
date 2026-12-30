@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "mtg-weekly",
+  "name": "MTGWeekly",
+  "language": "en",
+  "target_duration_sec": {
+    "min": 90,
+    "max": 180
+  },
+  "script_style": {
+    "tone": "Clear, brisk, and analytical, for players who follow competitive Magic.",
+    "banned_words": [
+      "guaranteed win"
+    ],
+    "markers": {
+      "CARD": {
+        "spoken": true,
+        "target": "entity",
+        "asset": "required"
+      },
+      "CHART": {
+        "spoken": false,
+        "target": "analysis_field"
+      },
+      "ARCHETYPE": {
+        "spoken": true,
+        "target": "entity"
+      }
+    }
+  },
+  "prompts": {}
+}

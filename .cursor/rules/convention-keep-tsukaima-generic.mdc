@@ -1,0 +1,36 @@
+---
+description: Keep the Tsukaima base library generic and free of coupling to any specific topic
+globs: packages/core/**,packages/render/**
+alwaysApply: false
+---
+
+# Keep Tsukaima generic
+
+`packages/core/` and `packages/render/` are the shared base for every topic. Do not couple them to a specific topic such as `mtg-weekly`.
+
+- Name contracts, fields, and enum values after general concepts. Avoid terms tied to one domain, such as cards, decks, or teams.
+- Do not hardcode topic ids, import from `topics/<id>/` or `fixtures/<id>/`, or branch on a particular topic.
+- Put topic-specific data, analysis fields, templates, and behavior in `topics/<id>/`. The base reads them through configuration and discovers them by convention.
+- Adding a topic should not require editing the base. If a topic needs something the base lacks, add a generic extension point.
+- Keep tests and default samples for the base independent of any real topic, so they still pass when that topic is removed.
+- The neutral `test-topic` in `topics/`, `fixtures/`, and `assets/` is the one exception. Core tests may depend on it; library code may not. Keep it free of any real domain.
+- Use neutral examples in help text and docstrings.
+
+```python
+# BAD
+VisualKind = Literal["card_art", "chart"]
+if topic_id == "mtg-weekly":
+    ...
+
+# GOOD
+VisualKind = Literal["image", "chart"]
+topic = load_topic(topics_dir, topic_id)
+```
+
+```typescript
+// BAD
+import { mtgWeeklyTemplates } from "../../../../topics/mtg-weekly/templates";
+
+// GOOD: look up templates in a registry discovered from topics/*/templates
+const template = registry[topicId]?.[templateId];
+```

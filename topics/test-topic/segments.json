@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "topic_id": "test-topic",
+  "segments": [
+    {
+      "id": "ranking",
+      "name": "Ranking",
+      "required": true,
+      "order": 1,
+      "summary": "The ranking segment.",
+      "analysis_fields": [
+        "ranking"
+      ],
+      "templates": [
+        "bars"
+      ],
+      "bindings": {
+        "bars": "hooks:bars"
+      }
+    },
+    {
+      "id": "highlight",
+      "name": "Highlight",
+      "required": true,
+      "order": 2,
+      "summary": "The highlight segment.",
+      "analysis_fields": [
+        "highlights"
+      ],
+      "templates": [
+        "pair"
+      ],
+      "bindings": {
+        "pair": "hooks:pair"
+      }
+    },
+    {
+      "id": "extra",
+      "name": "Extra",
+      "required": false,
+      "order": 3,
+      "summary": "The extra segment.",
+      "analysis_fields": [
+        "extra_a",
+        "extra_b"
+      ],
+      "templates": [
+        "planned"
+      ],
+      "bindings": {
+        "planned": "hooks:never"
+      }
+    }
+  ]
+}

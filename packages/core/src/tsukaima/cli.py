@@ -1,10 +1,37 @@
 """Command-line interface for Tsukaima."""
 
+import csv
+import io
+import json
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import datetime
+from enum import StrEnum
+from pathlib import Path
 from typing import Annotated
 
 import typer
 
 from tsukaima import __version__
+from tsukaima.assets import CachePolicy, open_store
+from tsukaima.render import RenderError, preview_fixture, render_fixture
+from tsukaima.usage import AssetStats, EntityStats
+
+FixtureOption = Annotated[Path, typer.Option("--fixture", help="Path to a Timeline JSON fixture.")]
+TopicsOption = Annotated[
+    Path | None,
+    typer.Option(
+        "--topics-dir", help="Directory that holds topics. Overrides TSUKAIMA_TOPICS_DIR."
+    ),
+]
+AssetsOption = Annotated[
+    Path | None,
+    typer.Option(
+        "--assets-dir",
+        help="Directory that holds one asset directory per topic. Overrides TSUKAIMA_ASSETS_DIR.",
+    ),
+]
+TopicOption = Annotated[str, typer.Option("--topic", help="Topic id, for example my-topic.")]
 
 app = typer.Typer(
     no_args_is_help=True,
@@ -36,7 +63,7 @@ def main(
 
 @app.command()
 def run(
-    topic: Annotated[str, typer.Option("--topic", help="Topic id, for example mtg-weekly.")],
+    topic: Annotated[str, typer.Option("--topic", help="Topic id, for example my-topic.")],
     week: Annotated[str, typer.Option("--week", help="ISO week, for example 2027-W01.")],
     out: Annotated[str, typer.Option("--out", help="Output directory for this episode.")],
 ) -> None:
@@ -50,8 +77,137 @@ def run(
 
 @app.command()
 def render(
-    fixture: Annotated[str, typer.Option("--fixture", help="Path to a Timeline JSON fixture.")],
+    fixture: FixtureOption,
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", help="Output MP4. Defaults to outputs/<topic>/<episode>.mp4."),
+    ] = None,
+    topics_dir: TopicsOption = None,
+    assets_dir: AssetsOption = None,
 ) -> None:
     """Render a video from a Timeline fixture."""
-    typer.echo(f"render is not implemented yet (fixture={fixture})", err=True)
-    raise typer.Exit(code=1)
+    with _reported():
+        target = render_fixture(fixture, out, topics_dir, assets_dir)
+    typer.echo(f"Rendered {target}")
+
+
+@app.command()
+def preview(
+    fixture: FixtureOption, topics_dir: TopicsOption = None, assets_dir: AssetsOption = None
+) -> None:
+    """Open a Timeline fixture in Remotion Studio."""
+    with _reported():
+        preview_fixture(fixture, topics_dir, assets_dir)
+
+
+@contextmanager
+def _reported() -> Iterator[None]:
+    try:
+        yield
+    except (ValueError, OSError, RenderError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+class GroupBy(StrEnum):
+    asset = "asset"
+    entity = "entity"
+
+
+class OutputFormat(StrEnum):
+    table = "table"
+    json = "json"
+    csv = "csv"
+
+
+assets_app = typer.Typer(no_args_is_help=True, help="Inspect and clean up shared assets.")
+app.add_typer(assets_app, name="assets")
+
+
+def _table(rows: list[list[str]]) -> str:
+    widths = [max(len(cell) for cell in column) for column in zip(*rows, strict=True)]
+    return "\n".join(
+        "  ".join(cell.ljust(w) for cell, w in zip(row, widths, strict=True)).rstrip()
+        for row in rows
+    )
+
+
+def _entity(stats: AssetStats | EntityStats) -> str:
+    return f"{stats.entity_kind}: {stats.entity_name}" if stats.entity_kind else "-"
+
+
+@assets_app.command()
+def stats(
+    topic: TopicOption,
+    since: Annotated[datetime | None, typer.Option(help="Count uses from this date (UTC).")] = None,
+    until: Annotated[datetime | None, typer.Option(help="Count uses before this date (UTC).")] = (
+        None
+    ),
+    by: Annotated[GroupBy, typer.Option(help="Group uses by asset or entity.")] = GroupBy.asset,
+    output: Annotated[OutputFormat, typer.Option("--format", help="Output format.")] = (
+        OutputFormat.table
+    ),
+    assets_dir: AssetsOption = None,
+) -> None:
+    """Show how often shared assets were used."""
+    with _reported():
+        found = open_store(topic, assets_dir).usage_stats(since, until, by.value)
+    rows = [s.model_dump(mode="json") for s in found]
+
+    if output == OutputFormat.json:
+        typer.echo(json.dumps(rows, indent=2, ensure_ascii=False))
+    elif output == OutputFormat.csv:
+        model = EntityStats if by == GroupBy.entity else AssetStats
+        buffer = io.StringIO()
+        writer = csv.DictWriter(buffer, fieldnames=list(model.model_fields), lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            if "metadata" in row:
+                row["metadata"] = json.dumps(row["metadata"], ensure_ascii=False)
+            writer.writerow(row)
+        typer.echo(buffer.getvalue(), nl=False)
+    elif not found:
+        typer.echo("No asset usage recorded.")
+    else:
+        extra = "assets" if by == GroupBy.entity else "cached"
+        lead = ["entity"] if by == GroupBy.entity else ["asset", "entity"]
+        table = [[*lead, "uses", "first used", "last used", "hit rate", extra]]
+        for s in found:
+            if isinstance(s, EntityStats):
+                names, tail = [_entity(s)], str(s.assets)
+            else:
+                names, tail = [f"{s.namespace}/{s.key}", _entity(s)], "yes" if s.cached else "no"
+            table.append(
+                [
+                    *names,
+                    str(s.uses),
+                    s.first_used.date().isoformat(),
+                    s.last_used.date().isoformat(),
+                    f"{s.hit_rate:.0%}",
+                    tail,
+                ]
+            )
+        typer.echo(_table(table))
+
+
+@assets_app.command()
+def prune(
+    topic: TopicOption,
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Only list what would go.")] = False,
+    max_idle_days: Annotated[int, typer.Option(min=0, help="Days an unused asset is kept.")] = 90,
+    max_bytes: Annotated[
+        int | None, typer.Option(min=0, help="Evict the least used assets above this size.")
+    ] = None,
+    assets_dir: AssetsOption = None,
+) -> None:
+    """Delete cached media that has gone unused. Usage records are kept."""
+    with _reported():
+        policy = CachePolicy(max_idle_days=max_idle_days, max_bytes=max_bytes)
+        removed = open_store(topic, assets_dir).prune(policy, dry_run=dry_run)
+    for item in removed:
+        typer.echo(
+            f"{item.namespace}/{item.key}  {item.reason}  uses={item.uses}  "
+            f"last={item.last_used.date()}  bytes={item.size}"
+        )
+    verb = "Would remove" if dry_run else "Removed"
+    typer.echo(f"{verb} {len(removed)} assets ({sum(i.size for i in removed)} bytes).")

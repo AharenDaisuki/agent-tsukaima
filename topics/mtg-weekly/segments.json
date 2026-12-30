@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "topic_id": "mtg-weekly",
+  "segments": [
+    {
+      "id": "top8",
+      "name": "Top 8",
+      "required": true,
+      "order": 1,
+      "summary": "The eight decks that finished on top this week.",
+      "analysis_fields": [
+        "top8_decks"
+      ],
+      "templates": [
+        "deck_list"
+      ]
+    },
+    {
+      "id": "meta_share",
+      "name": "Meta Share",
+      "required": true,
+      "order": 2,
+      "summary": "How much of the field each archetype takes.",
+      "analysis_fields": [
+        "meta_share"
+      ],
+      "templates": [
+        "meta_share_bars"
+      ],
+      "bindings": {
+        "meta_share_bars": "bindings:meta_share"
+      }
+    },
+    {
+      "id": "win_rate",
+      "name": "Win Rate",
+      "required": true,
+      "order": 3,
+      "summary": "Win rates of the main archetypes and their matchups.",
+      "analysis_fields": [
+        "winrate_matrix"
+      ],
+      "templates": [
+        "winrate_table"
+      ]
+    },
+    {
+      "id": "deck_iteration",
+      "name": "Deck Iteration",
+      "required": true,
+      "order": 4,
+      "summary": "How established decks changed their builds.",
+      "analysis_fields": [
+        "deck_iteration"
+      ],
+      "templates": [
+        "deck_diff"
+      ]
+    },
+    {
+      "id": "pickup_decklist",
+      "name": "Pick-up Decklist",
+      "required": true,
+      "order": 5,
+      "summary": "Unexpected decks that broke out this week.",
+      "analysis_fields": [
+        "pickup_decklists"
+      ],
+      "templates": [
+        "deck_list"
+      ]
+    },
+    {
+      "id": "silver_bullet",
+      "name": "Silver Bullet",
+      "required": true,
+      "order": 6,
+      "summary": "Individual cards that broke out this week.",
+      "analysis_fields": [
+        "breakout_cards"
+      ],
+      "templates": [
+        "card_focus"
+      ],
+      "bindings": {
+        "card_focus": "bindings:breakout_cards"
+      }
+    }
+  ]
+}

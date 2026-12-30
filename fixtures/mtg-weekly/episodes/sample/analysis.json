@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "topic_id": "mtg-weekly",
+  "week": "2027-W01",
+  "language": "en",
+  "summary": "Izzet Prowess leads the Standard field, while Mono-Green Landfall is the fastest riser.",
+  "entities": [
+    {
+      "id": "snakeskin-veil",
+      "kind": "CARD",
+      "name": "Snakeskin Veil"
+    },
+    {
+      "id": "monastery-swiftspear",
+      "kind": "CARD",
+      "name": "Monastery Swiftspear"
+    },
+    {
+      "id": "izzet-prowess",
+      "kind": "ARCHETYPE",
+      "name": "Izzet Prowess"
+    },
+    {
+      "id": "dimir-midrange",
+      "kind": "ARCHETYPE",
+      "name": "Dimir Midrange"
+    },
+    {
+      "id": "mono-green-landfall",
+      "kind": "ARCHETYPE",
+      "name": "Mono-Green Landfall"
+    },
+    {
+      "id": "azorius-control",
+      "kind": "ARCHETYPE",
+      "name": "Azorius Control"
+    },
+    {
+      "id": "gruul-delirium",
+      "kind": "ARCHETYPE",
+      "name": "Gruul Delirium"
+    },
+    {
+      "id": "boros-convoke",
+      "kind": "ARCHETYPE",
+      "name": "Boros Convoke"
+    }
+  ],
+  "fields": {
+    "top8_decks": [
+      {
+        "rank": 1,
+        "archetype": "Mono-Green Landfall",
+        "event": "Sample Standard Challenge"
+      },
+      {
+        "rank": 2,
+        "archetype": "Izzet Prowess",
+        "event": "Sample Standard Challenge"
+      },
+      {
+        "rank": 3,
+        "archetype": "Dimir Midrange",
+        "event": "Sample Standard Challenge"
+      },
+      {
+        "rank": 4,
+        "archetype": "Izzet Prowess",
+        "event": "Sample Standard Challenge"
+      },
+      {
+        "rank": 5,
+        "archetype": "Azorius Control",
+        "event": "Sample Standard Challenge"
+      },
+      {
+        "rank": 6,
+        "archetype": "Gruul Delirium",
+        "event": "Sample Standard Challenge"
+      },
+      {
+        "rank": 7,
+        "archetype": "Dimir Midrange",
+        "event": "Sample Standard Challenge"
+      },
+      {
+        "rank": 8,
+        "archetype": "Boros Convoke",
+        "event": "Sample Standard Challenge"
+      }
+    ],
+    "meta_share": [
+      {
+        "archetype": "Izzet Prowess",
+        "share_pct": 18.4,
+        "delta_pct": 2.1
+      },
+      {
+        "archetype": "Dimir Midrange",
+        "share_pct": 14.2,
+        "delta_pct": -1.3
+      },
+      {
+        "archetype": "Mono-Green Landfall",
+        "share_pct": 11.6,
+        "delta_pct": 3.8
+      },
+      {
+        "archetype": "Azorius Control",
+        "share_pct": 9.5,
+        "delta_pct": -0.6
+      },
+      {
+        "archetype": "Gruul Delirium",
+        "share_pct": 8.1,
+        "delta_pct": 0.9
+      },
+      {
+        "archetype": "Boros Convoke",
+        "share_pct": 6.7,
+        "delta_pct": -2.4
+      }
+    ],
+    "winrate_matrix": [
+      {
+        "archetype": "Izzet Prowess",
+        "win_rate_pct": 54.2,
+        "matches": 620,
+        "matchups": [
+          {
+            "opponent": "Dimir Midrange",
+            "win_rate_pct": 51.0,
+            "matches": 96
+          }
+        ]
+      },
+      {
+        "archetype": "Dimir Midrange",
+        "win_rate_pct": 52.1,
+        "matches": 480,
+        "matchups": [
+          {
+            "opponent": "Izzet Prowess",
+            "win_rate_pct": 49.0,
+            "matches": 96
+          }
+        ]
+      },
+      {
+        "archetype": "Mono-Green Landfall",
+        "win_rate_pct": 55.8,
+        "matches": 390,
+        "matchups": [
+          {
+            "opponent": "Azorius Control",
+            "win_rate_pct": 47.5,
+            "matches": 40
+          }
+        ]
+      }
+    ],
+    "deck_iteration": [
+      {
+        "archetype": "Mono-Green Landfall",
+        "added": [
+          {
+            "card": "Snakeskin Veil",
+            "count": 2
+          }
+        ],
+        "removed": [
+          {
+            "card": "Overprotect",
+            "count": 2
+          }
+        ],
+        "summary": "Cheaper protection frees up mana on early turns."
+      }
+    ],
+    "pickup_decklists": [
+      {
+        "archetype": "Mono-Green Landfall",
+        "finish": "1st place",
+        "key_cards": [
+          "Snakeskin Veil"
+        ],
+        "summary": "A fast landfall build that protects its threats."
+      }
+    ],
+    "breakout_cards": [
+      {
+        "card": "Snakeskin Veil",
+        "archetype": "Mono-Green Landfall",
+        "play_rate_pct": 12.5,
+        "delta_pct": 4.6,
+        "summary": "One mana keeps a key threat safe from removal."
+      },
+      {
+        "card": "Monastery Swiftspear",
+        "archetype": "Izzet Prowess",
+        "play_rate_pct": 19.8,
+        "delta_pct": 2.3,
+        "summary": "A one-drop with haste that grows with every spell."
+      }
+    ]
+  }
+}

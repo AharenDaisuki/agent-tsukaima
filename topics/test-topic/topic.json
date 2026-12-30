@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "test-topic",
+  "name": "Example",
+  "language": "en",
+  "target_duration_sec": {
+    "min": 60,
+    "max": 120
+  },
+  "script_style": {
+    "tone": "Neutral.",
+    "markers": {
+      "SUBJECT": {
+        "asset": "required"
+      },
+      "GROUP": {},
+      "FIGURE": {
+        "spoken": false,
+        "target": "analysis_field"
+      }
+    }
+  },
+  "visual_kinds": {
+    "portrait": "image"
+  },
+  "transitions": [
+    "zoom"
+  ],
+  "sources": {
+    "data": {
+      "main": {
+        "entry": "sources.fake:FakeData",
+        "config": {
+          "label": "fake"
+        }
+      }
+    },
+    "assets": {
+      "images": {
+        "entry": "sources.fake:FakeAssets",
+        "config": {
+          "prefix": "img"
+        },
+        "kinds": [
+          "SUBJECT"
+        ]
+      }
+    }
+  },
+  "checks": {
+    "narration": "hooks:narration"
+  }
+}

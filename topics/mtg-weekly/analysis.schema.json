@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MTGWeekly analysis fields",
+  "description": "Percentages use a 0-100 scale. Deltas are changes in percentage points from the previous week.",
+  "type": "object",
+  "properties": {
+    "top8_decks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "archetype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "rank",
+          "archetype",
+          "event"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 8,
+      "minItems": 1
+    },
+    "meta_share": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "archetype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "share_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "delta_pct": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "archetype",
+          "share_pct",
+          "delta_pct"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "winrate_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "archetype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "win_rate_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "matches": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "matchups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "opponent": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "win_rate_pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "matches": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "opponent",
+                "win_rate_pct",
+                "matches"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "archetype",
+          "win_rate_pct",
+          "matches",
+          "matchups"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "deck_iteration": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "archetype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "added": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/card_count"
+            }
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/card_count"
+            }
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "archetype",
+          "added",
+          "removed",
+          "summary"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "pickup_decklists": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "archetype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "finish": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key_cards": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "archetype",
+          "finish",
+          "key_cards",
+          "summary"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "breakout_cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "string",
+            "minLength": 1
+          },
+          "archetype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "play_rate_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "delta_pct": {
+            "type": "number",
+            "minimum": -100,
+            "maximum": 100
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "card",
+          "archetype",
+          "play_rate_pct",
+          "delta_pct",
+          "summary"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "top8_decks",
+    "meta_share",
+    "winrate_matrix",
+    "deck_iteration",
+    "pickup_decklists",
+    "breakout_cards"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "card_count": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "type": "string",
+          "minLength": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "card",
+        "count"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

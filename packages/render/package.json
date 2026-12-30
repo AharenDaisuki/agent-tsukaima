@@ -4,8 +4,8 @@
   "private": true,
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "studio": "remotion studio",
-    "typecheck": "tsc --noEmit"
+    "studio": "node scripts/generate-registry.mjs && remotion studio",
+    "typecheck": "node scripts/generate-registry.mjs && tsc --noEmit"
   },
   "dependencies": {
     "@remotion/cli": "4.0.552",

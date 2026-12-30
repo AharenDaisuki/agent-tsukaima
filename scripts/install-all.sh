@@ -12,6 +12,8 @@ STEPS=(
   pnpm
   ffmpeg
   python/typer
+  python/pydantic
+  python/jsonschema
   python/pytest
   python/ruff
   python/tsukaima
@@ -28,5 +30,7 @@ STEPS=(
 for step in "${STEPS[@]}"; do
   /bin/bash "$SCRIPTS_DIR/install/$step.sh"
 done
+
+/bin/bash "$SCRIPTS_DIR/install-hooks.sh"
 
 log "All dependencies are installed."

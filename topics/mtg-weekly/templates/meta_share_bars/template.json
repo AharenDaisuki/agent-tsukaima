@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "description": "Animated bar chart of archetype shares.",
+  "visuals": [
+    {
+      "kind": "chart",
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "subtitle": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "archetype": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "share_pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "delta_pct": {
+                  "type": "number",
+                  "minimum": -100,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "archetype",
+                "share_pct",
+                "delta_pct"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 6
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "rows"
+        ]
+      }
+    }
+  ]
+}

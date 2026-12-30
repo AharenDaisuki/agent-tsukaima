@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "topic_id": "test-topic",
+  "week": "2027-W01",
+  "language": "en",
+  "summary": "An example week.",
+  "entities": [
+    {
+      "id": "alpha",
+      "kind": "SUBJECT",
+      "name": "Alpha"
+    }
+  ],
+  "fields": {
+    "ranking": [
+      3,
+      2,
+      1
+    ],
+    "highlights": [
+      "Alpha"
+    ]
+  }
+}

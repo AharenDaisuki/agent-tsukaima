@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "description": "Opening title.",
+  "visuals": [
+    {
+      "kind": "text",
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "subtitle": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

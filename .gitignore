@@ -15,6 +15,13 @@ dist/
 
 # Node
 node_modules/
+packages/render/src/registry.gen.ts
 
 # Generated media
 outputs/
+
+.DS_Store
+
+# Business assets stay outside the repository. Only test assets are tracked.
+/assets/*
+!/assets/test-topic/

@@ -1,0 +1,17 @@
+{
+  "media_type": "image/png",
+  "entity": {
+    "kind": "SUBJECT",
+    "name": "Alpha"
+  },
+  "source_url": "https://example.com/dot",
+  "credit": "Someone",
+  "license": "CC0-1.0",
+  "metadata": {},
+  "schema_version": 1,
+  "namespace": "test",
+  "key": "dot",
+  "file": "media.png",
+  "size": 69,
+  "sha256": "b1ff9c8ea3a780bad09b346c423d2d0e46815926879b18e841d928376a946640"
+}
