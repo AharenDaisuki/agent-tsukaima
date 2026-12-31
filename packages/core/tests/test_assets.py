@@ -215,6 +215,28 @@ def test_media_fallback(topic, fixtures, timeline_data, tmp_path):
         render.prepare_timeline(timeline, topic, dirs)
 
 
+def test_keep_survives_prune_and_renders(
+    store, clock, topic, topics_dir, fixtures, assets_dir, tmp_path
+):
+    keep = store.root / "_keep"
+    keep.mkdir(parents=True)
+    kept = keep / "host.png"
+    kept.write_bytes(b"keep-me")
+    use(store, "gone", "e1")
+    clock.advance(400)
+    store.prune(CachePolicy(max_idle_days=0, max_bytes=0))
+    assert kept.is_file()
+
+    props, _, _ = render.load_for_render(fixtures / "timeline.json", topics_dir, assets_dir)
+    dirs = media_dirs(props.timeline, fixtures, assets_dir)
+    host = props.timeline.assets["host"]
+    assert host.scope == "shared"
+    render.prepare_timeline(props.timeline, topic, dirs)
+    public = tmp_path / "public"
+    staged = render.stage_media(props, dirs, public)
+    assert (public / staged.timeline.assets["host"].path).is_file()
+
+
 def test_stage_media(topics_dir, fixtures, assets_dir, tmp_path):
     props, _, _ = render.load_for_render(fixtures / "timeline.json", topics_dir, assets_dir)
     dirs = media_dirs(props.timeline, fixtures, assets_dir)

@@ -36,7 +36,7 @@ def test_prepare_rejects_unrenderable_scenes(topic, media, timeline_data, change
 
 
 def test_prepare_checks_media_type(topic, media, timeline_data):
-    timeline_data["assets"]["dot"]["media_type"] = "audio/mpeg"
+    timeline_data["assets"]["host"]["media_type"] = "audio/mpeg"
     with pytest.raises(ContractError, match="not an image"):
         render.prepare_timeline(Timeline.model_validate(timeline_data), topic, media)
 
@@ -114,3 +114,52 @@ def test_real_render(topics_dir, fixtures, tmp_path):
     video = json.loads(probe.stdout)["streams"][0]
     assert (video["width"], video["height"]) == (640, 360)
     assert abs(float(video["duration"]) - 3) < 0.1
+
+
+@pytest.mark.skipif(
+    os.environ.get("TSUKAIMA_RENDER_TEST") != "1" or shutil.which("ffprobe") is None,
+    reason="set TSUKAIMA_RENDER_TEST=1 to run the real render",
+)
+def test_spoken_render_keeps_padding_and_cues(
+    topic, topics_dir, fixtures, assets_dir, tmp_path, monkeypatch
+):
+    from tsukaima.timeline import Cue
+    from tsukaima.tts.pipeline import speak_timeline
+
+    monkeypatch.setenv("TSUKAIMA_TTS_BACKEND", "fake")
+    timeline = Timeline.from_file(fixtures / "timeline.json")
+    timeline.scenes[1].cues = [Cue(action="highlight", target="top", char_offset=0)]
+    aligned = speak_timeline(timeline, topic, assets_dir)
+    aligned_path = tmp_path / "aligned.json"
+    aligned_path.write_text(aligned.model_dump_json(), encoding="utf-8")
+    out = render.render_fixture(aligned_path, tmp_path / "spoken.mp4", topics_dir, assets_dir)
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(out)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    video = next(s for s in json.loads(probe.stdout)["streams"] if s["codec_type"] == "video")
+    audio = next(s for s in json.loads(probe.stdout)["streams"] if s["codec_type"] == "audio")
+    expected = aligned.total_frames() / aligned.fps
+    assert abs(float(video["duration"]) - expected) < 0.15
+    assert abs(float(audio["duration"]) - expected) < 0.2
+    frame_dir = tmp_path / "frames"
+    frame_dir.mkdir()
+    # Rank scene starts after the 1s intro plus padding; cue highlight should appear.
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(out),
+            "-vf",
+            "select=eq(n\\,40)",
+            "-vframes",
+            "1",
+            str(frame_dir / "cue.png"),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    assert (frame_dir / "cue.png").is_file()

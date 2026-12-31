@@ -33,6 +33,8 @@ Versions are the ones locked in [`uv.lock`](../uv.lock). Each script installs th
 | `typer` | 0.31.1 | Builds the command-line interface | uv, Python | [`scripts/install/python/typer.sh`](../scripts/install/python/typer.sh) |
 | `pydantic` | 2.14.4 | Defines and validates the topic, analysis, and timeline contracts | uv, Python | [`scripts/install/python/pydantic.sh`](../scripts/install/python/pydantic.sh) |
 | `jsonschema` | 4.26.0 | Validates analysis fields and template data against JSON Schemas | uv, Python | [`scripts/install/python/jsonschema.sh`](../scripts/install/python/jsonschema.sh) |
+| `edge-tts` | 7.4.3 | Synthesizes scene narration with Microsoft Edge voices | uv, Python | [`scripts/install/python/edge-tts.sh`](../scripts/install/python/edge-tts.sh) |
+| `python-dotenv` | 1.2.5 | Loads `.env` without overriding variables that are already set | uv, Python | [`scripts/install/python/python-dotenv.sh`](../scripts/install/python/python-dotenv.sh) |
 | `pytest` | 9.2.0 | Runs tests (development) | uv, Python | [`scripts/install/python/pytest.sh`](../scripts/install/python/pytest.sh) |
 | `ruff` | 0.17.8 | Lints and formats Python code (development) | uv, Python | [`scripts/install/python/ruff.sh`](../scripts/install/python/ruff.sh) |
 | `tsukaima` | 0.1.0 (local) | Provides the `tsukaima` command from `packages/core` | uv, Python, `typer`, `pydantic`, `jsonschema` | [`scripts/install/python/tsukaima.sh`](../scripts/install/python/tsukaima.sh) |

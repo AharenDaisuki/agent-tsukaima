@@ -14,6 +14,8 @@ STEPS=(
   python/typer
   python/pydantic
   python/jsonschema
+  python/edge-tts
+  python/python-dotenv
   python/pytest
   python/ruff
   python/tsukaima

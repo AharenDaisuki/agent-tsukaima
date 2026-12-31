@@ -163,7 +163,7 @@ def test_visual_rules(topic, media, timeline_data):
     topic.scene_templates.get("pair").visuals[0].rules.append(rule)
     prepare_timeline(Timeline.model_validate(timeline_data), topic, media)
 
-    timeline_data["assets"]["dot"]["credit"] = None
+    timeline_data["assets"]["host"]["credit"] = None
     with pytest.raises(ContractError, match="Credit needed"):
         prepare_timeline(Timeline.model_validate(timeline_data), topic, media)
     with pytest.raises(ValidationError, match="invalid rule schema"):

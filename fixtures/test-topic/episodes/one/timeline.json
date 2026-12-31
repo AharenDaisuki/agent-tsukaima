@@ -20,6 +20,14 @@
     "spot": {
       "path": "spot.png",
       "media_type": "image/png"
+    },
+    "host": {
+      "path": "_keep/host.png",
+      "media_type": "image/png",
+      "source_url": "https://example.com/host",
+      "credit": "Example Studio",
+      "license": "CC-BY-4.0",
+      "scope": "shared"
     }
   },
   "scenes": [
@@ -69,7 +77,7 @@
         {
           "kind": "portrait",
           "role": "left",
-          "asset_id": "dot"
+          "asset_id": "host"
         },
         {
           "kind": "portrait",

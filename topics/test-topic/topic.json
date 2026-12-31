@@ -49,5 +49,21 @@
   },
   "checks": {
     "narration": "hooks:narration"
+  },
+  "speech": {
+    "default_speaker": "host",
+    "padding_ms": { "before": 100, "after": 100 },
+    "speakers": {
+      "host": {
+        "backends": {
+          "fake": { "voice": "test" },
+          "edge": { "voice": "en-US-AndrewNeural" }
+        },
+        "styles": { "excited": "Energetic and upbeat." }
+      }
+    },
+    "backends": {
+      "fake": { "entry": "tts:FakeBackend", "config": { "with_words": true } }
+    }
   }
 }

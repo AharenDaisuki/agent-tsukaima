@@ -28,5 +28,20 @@
       }
     }
   },
-  "prompts": {}
+  "prompts": {},
+  "speech": {
+    "default_speaker": "host",
+    "lexicon": "lexicon.json",
+    "padding_ms": { "before": 250, "after": 350 },
+    "speakers": {
+      "host": {
+        "backends": {
+          "edge": { "voice": "en-US-AndrewNeural" }
+        },
+        "styles": {
+          "excited": "Energetic and upbeat, like a sports commentator."
+        }
+      }
+    }
+  }
 }

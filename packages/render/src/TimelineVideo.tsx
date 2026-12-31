@@ -1,9 +1,17 @@
-import { AbsoluteFill, Html5Audio, interpolate, Series, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Html5Audio, interpolate, Sequence, Series, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Asset, RenderProps, Scene } from "./contracts.gen";
 import { resolveTemplate, resolveTransition } from "./registry";
 import { registry } from "./registry.gen";
-import { CANVAS, ThemeContext, useTheme } from "./sdk";
+import { CANVAS, SceneContext, ThemeContext, useTheme } from "./sdk";
 import { sceneFrames } from "./timeline";
+
+function captionAt(scene: Scene, nowMs: number): string {
+  if (scene.subtitles.length > 0) {
+    const hit = scene.subtitles.find((item) => nowMs >= item.start_ms && nowMs < item.end_ms);
+    return hit?.text ?? "";
+  }
+  return scene.narration;
+}
 
 const SceneFrame: React.FC<{ topicId: string; scene: Scene; assets: Record<string, Asset> }> = ({
   topicId,
@@ -28,15 +36,23 @@ const SceneFrame: React.FC<{ topicId: string; scene: Scene; assets: Record<strin
         })
       : {};
   const { narration } = theme;
+  const caption = captionAt(scene, (frame / fps) * 1000);
+  const audioFrom = Math.round((scene.audio_offset_ms / 1000) * fps);
 
   return (
     <AbsoluteFill>
-      {scene.audio_path && <Html5Audio src={staticFile(scene.audio_path)} />}
+      {scene.audio_path && (
+        <Sequence from={audioFrom}>
+          <Html5Audio src={staticFile(scene.audio_path)} />
+        </Sequence>
+      )}
       <AbsoluteFill style={style}>
         <AbsoluteFill style={{ bottom: narration.height, height: "auto" }}>
-          <Template scene={scene} assets={assets} />
+          <SceneContext.Provider value={scene}>
+            <Template scene={scene} assets={assets} />
+          </SceneContext.Provider>
         </AbsoluteFill>
-        {scene.narration && narration.height > 0 && (
+        {caption && narration.height > 0 && (
           <div
             style={{
               position: "absolute",
@@ -58,9 +74,11 @@ const SceneFrame: React.FC<{ topicId: string; scene: Scene; assets: Record<strin
                 background: narration.background,
                 padding: "14px 36px",
                 borderRadius: 12,
+                whiteSpace: "pre-line",
+                maxWidth: "100%",
               }}
             >
-              {scene.narration}
+              {caption}
             </div>
           </div>
         )}

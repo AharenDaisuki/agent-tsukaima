@@ -21,6 +21,13 @@ export type Colors = {
   negative: string;
 };
 
+export type Cue = {
+  action: string;
+  target: string;
+  char_offset: number;
+  at_ms: number | null;
+};
+
 export type DurationRange = {
   min: number;
   max: number;
@@ -42,10 +49,22 @@ export type Scene = {
   visuals: Array<Visual>;
   bgm_mood: string | null;
   transition: string;
+  speaker: string | null;
+  delivery: string | null;
   audio_path: string | null;
+  audio_offset_ms: number;
   duration_ms: number | null;
   words: Array<Word>;
+  words_estimated: boolean;
+  cues: Array<Cue>;
+  subtitles: Array<Subtitle>;
   duration_frames: number | null;
+};
+
+export type Subtitle = {
+  text: string;
+  start_ms: number;
+  end_ms: number;
 };
 
 export type Theme = {

@@ -20,6 +20,7 @@ def isolated_env(monkeypatch):
     monkeypatch.delenv("TSUKAIMA_TOPICS_DIR", raising=False)
     monkeypatch.delenv("TSUKAIMA_MCP_SERVERS_DIR", raising=False)
     monkeypatch.delenv("TSUKAIMA_ASSETS_DIR", raising=False)
+    monkeypatch.delenv("TSUKAIMA_TTS_BACKEND", raising=False)
     monkeypatch.setenv("TSUKAIMA_RENDER_DIR", str(RENDER))
 
 

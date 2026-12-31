@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "topic_id": "mtg-weekly",
+  "episode_id": "spoken",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "target_duration_sec": {
+    "min": 90,
+    "max": 180
+  },
+  "assets": {
+    "snakeskin-veil": {
+      "path": "scryfall/tdm-159-png-f20c1f16d73e153b/media.png",
+      "media_type": "image/png",
+      "source_url": "https://scryfall.com/card/tdm/159/snakeskin-veil",
+      "credit": "Monztre",
+      "license": "\u00a9 Wizards of the Coast LLC",
+      "metadata": {
+        "image_kind": "png"
+      },
+      "scope": "shared"
+    },
+    "monastery-swiftspear": {
+      "path": "scryfall/bro-144-png-7fad69064a6b79b6/media.png",
+      "media_type": "image/png",
+      "source_url": "https://scryfall.com/card/bro/144/monastery-swiftspear",
+      "credit": "Gabor Szikszai",
+      "license": "\u00a9 Wizards of the Coast LLC",
+      "metadata": {
+        "image_kind": "png"
+      },
+      "scope": "shared"
+    }
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "segment": null,
+      "narration": "Welcome to MTGWeekly. Here is what moved in Standard this week.",
+      "template": "title",
+      "visuals": [
+        {
+          "kind": "text",
+          "caption": "MTGWeekly",
+          "data": {
+            "subtitle": "Standard Metagame Report",
+            "tagline": "Week 1, 2027"
+          }
+        }
+      ],
+      "bgm_mood": "upbeat",
+      "transition": "fade",
+      "duration_ms": 6000,
+      "duration_frames": 180
+    },
+    {
+      "id": "meta",
+      "segment": "meta_share",
+      "narration": "Izzet Prowess still leads the field at 18.4 percent, but Mono-Green Landfall is climbing fastest, up 3.8 points to 11.6 percent. That jump is the story of the week, and it changes how the rest of the field has to line up against both decks.",
+      "template": "meta_share_bars",
+      "visuals": [
+        {
+          "kind": "chart",
+          "caption": "Meta Share",
+          "data": {
+            "subtitle": "Share of the Standard field",
+            "rows": [
+              {
+                "archetype": "Izzet Prowess",
+                "share_pct": 18.4,
+                "delta_pct": 2.1
+              },
+              {
+                "archetype": "Dimir Midrange",
+                "share_pct": 14.2,
+                "delta_pct": -1.3
+              },
+              {
+                "archetype": "Mono-Green Landfall",
+                "share_pct": 11.6,
+                "delta_pct": 3.8
+              },
+              {
+                "archetype": "Azorius Control",
+                "share_pct": 9.5,
+                "delta_pct": -0.6
+              },
+              {
+                "archetype": "Gruul Delirium",
+                "share_pct": 8.1,
+                "delta_pct": 0.9
+              },
+              {
+                "archetype": "Boros Convoke",
+                "share_pct": 6.7,
+                "delta_pct": -2.4
+              }
+            ]
+          }
+        }
+      ],
+      "bgm_mood": "focused",
+      "transition": "slide",
+      "duration_ms": 16000,
+      "duration_frames": 480,
+      "cues": [
+        {
+          "action": "highlight",
+          "target": "izzet-prowess",
+          "char_offset": 0
+        },
+        {
+          "action": "highlight",
+          "target": "mono-green-landfall",
+          "char_offset": 57
+        }
+      ]
+    },
+    {
+      "id": "snakeskin-veil",
+      "segment": "silver_bullet",
+      "narration": "Snakeskin Veil is the breakout card of the week. For one mana, it keeps a key threat safe from removal.",
+      "template": "card_focus",
+      "visuals": [
+        {
+          "kind": "image",
+          "asset_id": "snakeskin-veil",
+          "caption": "Snakeskin Veil",
+          "data": {
+            "heading": "Silver Bullet",
+            "archetype": "Mono-Green Landfall",
+            "play_rate_pct": 12.5,
+            "delta_pct": 4.6,
+            "summary": "One mana keeps a key threat safe from removal."
+          }
+        }
+      ],
+      "bgm_mood": "upbeat",
+      "transition": "slide",
+      "duration_ms": 8000,
+      "duration_frames": 240
+    },
+    {
+      "id": "monastery-swiftspear",
+      "segment": "silver_bullet",
+      "narration": "Monastery Swiftspear remains the engine of Izzet Prowess. It now appears in 19.8 percent of decks.",
+      "template": "card_focus",
+      "visuals": [
+        {
+          "kind": "image",
+          "asset_id": "monastery-swiftspear",
+          "caption": "Monastery Swiftspear",
+          "data": {
+            "heading": "Silver Bullet",
+            "archetype": "Izzet Prowess",
+            "play_rate_pct": 19.8,
+            "delta_pct": 2.3,
+            "summary": "A one-drop with haste that grows with every spell."
+          }
+        }
+      ],
+      "bgm_mood": "upbeat",
+      "transition": "slide",
+      "duration_ms": 8000,
+      "duration_frames": 240
+    },
+    {
+      "id": "outro",
+      "segment": null,
+      "narration": "That is all for this week. See you next time.",
+      "template": "closing",
+      "visuals": [
+        {
+          "kind": "text",
+          "caption": "See you next week",
+          "data": {
+            "subtitle": "MTGWeekly"
+          }
+        }
+      ],
+      "bgm_mood": "calm",
+      "transition": "fade",
+      "duration_ms": 6000,
+      "duration_frames": 180
+    }
+  ]
+}

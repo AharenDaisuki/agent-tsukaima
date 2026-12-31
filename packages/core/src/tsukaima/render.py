@@ -21,6 +21,7 @@ from tsukaima.templates import discover_templates
 from tsukaima.theme import Theme, load_theme
 from tsukaima.timeline import Timeline, frames_for
 from tsukaima.topic import Topic, load_topic
+from tsukaima.tts.subtitles import fill_subtitles
 
 COMPOSITION = "Timeline"
 
@@ -82,6 +83,8 @@ def prepare_timeline(
             if scene.duration_ms is None:
                 raise ContractError(f"scene {scene.id} has no duration")
             scene.duration_frames = frames_for(scene.duration_ms, prepared.fps)
+        if not scene.subtitles:
+            scene.subtitles = fill_subtitles(scene)
 
     if base_dir is None:
         return prepared

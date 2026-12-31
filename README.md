@@ -45,6 +45,7 @@ uv run tsukaima --help
 uv run tsukaima --version
 uv run tsukaima render --fixture fixtures/test-topic/episodes/one/timeline.json
 uv run tsukaima preview --fixture fixtures/test-topic/episodes/one/timeline.json
+uv run tsukaima speak --fixture fixtures/mtg-weekly/episodes/sample/timeline.json
 uv run tsukaima assets stats --topic <topic>
 uv run tsukaima assets prune --topic <topic> --dry-run
 uv run pytest
@@ -53,11 +54,11 @@ uv run ruff format --check
 pnpm typecheck
 ```
 
-`tsukaima render` validates a Timeline JSON file and renders it offline to `outputs/<topic>/<episode>.mp4`. Pass `--out <file>.mp4` to choose another location. `tsukaima preview` opens the same file in Remotion Studio.
+`tsukaima render` validates a Timeline JSON file and renders it offline to `outputs/<topic>/<episode>.mp4`. Pass `--out <file>.mp4` to choose another location. `tsukaima preview` opens the same file in Remotion Studio. `tsukaima speak` synthesizes narration with the backend named by `TSUKAIMA_TTS_BACKEND` (default `edge`) and writes `outputs/<topic>/<episode>/06-timeline.aligned.json`. `speak` writes audio under the topic's asset directory, so that directory must sit outside the repository.
 
-`test-topic` ships with its media, so it renders in a fresh clone. Media for real topics is kept outside the repository. To render the MTGWeekly sample, see its [fixture notes](fixtures/mtg-weekly/README.md).
+Available now: `render`, `preview`, `speak`, and `assets`. Not wired into a single pipeline yet: `tsukaima run` is still a placeholder; MCP servers can be declared, but the client does not start them; Agent orchestration, Scryfall lookup, and tournament data sources come in later phases.
 
-`tsukaima run` is still a placeholder and exits with an error until a later phase implements it.
+`test-topic` ships with its media, so it renders in a fresh clone. See its [fixture notes](fixtures/test-topic/README.md). Media for real topics is kept outside the repository. After a fresh clone, follow the [MTGWeekly fixture notes](fixtures/mtg-weekly/README.md) to prepare media and render the sample.
 
 Set `TSUKAIMA_RENDER_TEST=1` when running pytest to include a real render.
 
@@ -91,5 +92,7 @@ private/                Local planning files, gitignored
 This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
 
 Video rendering uses [Remotion](https://www.remotion.dev/). Remotion is source-available under its own license, not the GPL. Individuals and small teams can use the Remotion Free License; larger companies may need a paid Remotion license. Tsukaima does not relicense Remotion.
+
+Speech synthesis can use [edge-tts](https://github.com/rany2/edge-tts), which talks to Microsoft Edge's online text-to-speech service. That service is not an official public API, and its license terms are separate from this project's GPL-3.0.
 
 Magic: The Gathering card images are not included in this repository. The images referenced by the MTGWeekly sample are © Wizards of the Coast LLC and are not covered by the GPL-3.0. See the [fixture notes](fixtures/mtg-weekly/README.md) for their [Scryfall](https://scryfall.com/) sources and artists. Tsukaima is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

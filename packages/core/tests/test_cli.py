@@ -11,6 +11,7 @@ def test_help_lists_placeholder_commands() -> None:
     assert result.exit_code == 0
     assert "run" in result.stdout
     assert "render" in result.stdout
+    assert "speak" in result.stdout
 
 
 def test_version_prints_package_version() -> None:

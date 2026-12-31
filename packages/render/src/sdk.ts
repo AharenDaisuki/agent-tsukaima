@@ -1,10 +1,10 @@
 // Public API for scene templates. Import it as "@tsukaima/sdk".
 import { type ComponentType, createContext, type CSSProperties, useContext } from "react";
 import { spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import type { Asset, Scene, Theme, Visual } from "./contracts.gen";
+import type { Asset, Cue, Scene, Theme, Visual } from "./contracts.gen";
 import defaultTheme from "../theme.default.json";
 
-export type { Asset, Scene, Theme, Visual };
+export type { Asset, Cue, Scene, Theme, Visual };
 
 /** Templates are laid out on this canvas and scaled to the output size. */
 export const CANVAS = { width: 1920, height: 1080 } as const;
@@ -20,9 +20,50 @@ export type Transition = (progress: { enter: number; exit: number }) => CSSPrope
 export type Transitions = Record<string, Transition>;
 
 export const ThemeContext = createContext<Theme>(defaultTheme as Theme);
+export const SceneContext = createContext<Scene | null>(null);
 
 export function useTheme(): Theme {
   return useContext(ThemeContext);
+}
+
+function useScene(): Scene {
+  const scene = useContext(SceneContext);
+  if (!scene) throw new Error("useCue needs a scene context");
+  return scene;
+}
+
+function cueTime(scene: Scene, cue: Cue): number {
+  if (cue.at_ms !== null && cue.at_ms !== undefined) return cue.at_ms;
+  const length = Math.max(scene.narration.length, 1);
+  return Math.round((cue.char_offset / length) * (scene.duration_ms ?? 0));
+}
+
+/** Progress from 0 to 1 since the latest cue at or before the current time. */
+export function useCue(): { progress: number; cue: Cue | null } {
+  const scene = useScene();
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (scene.cues.length === 0) return { progress: 0, cue: null };
+  const now = (frame / fps) * 1000;
+  let active: Cue | null = null;
+  let started = 0;
+  for (const cue of scene.cues) {
+    const at = cueTime(scene, cue);
+    if (at <= now) {
+      active = cue;
+      started = at;
+    } else {
+      break;
+    }
+  }
+  if (!active) return { progress: 0, cue: null };
+  const span = Math.max((scene.duration_ms ?? started + 1) - started, 1);
+  return { progress: Math.min(1, (now - started) / span), cue: active };
+}
+
+/** The latest cue whose time has been reached, or null when the scene has none. */
+export function useActiveCue(): Cue | null {
+  return useCue().cue;
 }
 
 /** Eased 0..1 entrance progress that starts `delay` frames into the scene. */

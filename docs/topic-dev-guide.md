@@ -13,6 +13,7 @@ topics/my-topic/
   topic.json
   segments.json
   analysis.schema.json
+  lexicon.json            optional
   theme.json              optional
   templates/              optional
   mcp/                    optional MCP servers used only by this topic
@@ -66,6 +67,63 @@ A required segment must have all its `analysis_fields` in every analysis. An opt
 
 `analysis.schema.json` is a JSON Schema (draft 2020-12) for those fields, with a top-level `properties` object. Use constraints such as `"minItems": 1` when a field must not be empty.
 
+`analysis.json` is the structured weekly summary:
+
+```json
+{
+  "schema_version": 1,
+  "topic_id": "my-topic",
+  "week": "2027-W01",
+  "language": "en",
+  "summary": "Alpha leads the ranking.",
+  "entities": [{ "id": "alpha", "kind": "SUBJECT", "name": "Alpha" }],
+  "fields": { "ranking": [3, 2, 1], "highlights": ["Alpha"] }
+}
+```
+
+`topic.json` may also include `prompts` for later agent phases:
+
+```json
+"prompts": {
+  "analyst": { "system": "Summarize the week.", "examples": [] },
+  "scriptwriter": { "system": "Write spoken narration.", "examples": [] },
+  "director": { "system": "Turn the script into scenes.", "examples": [] }
+}
+```
+
+Each prompt has `system` and `examples`. Empty values are allowed.
+
+Optional `speech` configuration selects voices. Without it, Tsukaima uses a default Edge voice for the topic language. The default backend is `edge`.
+
+```json
+"speech": {
+  "default_speaker": "host",
+  "lexicon": "lexicon.json",
+  "padding_ms": { "before": 250, "after": 350 },
+  "speakers": {
+    "host": {
+      "backends": {
+        "edge": { "voice": "en-US-AndrewNeural", "rate": 1.0 }
+      },
+      "styles": { "excited": "Energetic and upbeat." }
+    }
+  }
+}
+```
+
+- `lexicon` points at a pronunciation dictionary in the topic directory.
+- `speakers.<id>.backends` maps each TTS backend name to a voice. Optional `model` and `rate` are passed to that backend. `styles` declares the delivery names a scene may request.
+- `speech.backends` registers a topic's own TTS backend with the same `entry` and `config` shape used by data sources.
+- If a backend does not return word timestamps, `speak` estimates them from text length. Set `speech.aligner` to `"length"` or to an `entry` / `config` object to choose another aligner.
+
+`lexicon.json` is a flat map from a word to the text sent to TTS:
+
+```json
+{ "MyTopic": "My Topic" }
+```
+
+The dictionary changes only the text sent to TTS. Subtitles and `words[]` keep the original wording.
+
 ## Add a template
 
 Create `templates/<template-id>/` inside the topic. The directory name is the template id.
@@ -109,7 +167,7 @@ export default function RankingList({ scene }: TemplateProps) {
 ```
 
 - Lay out components on a 1920×1080 canvas, minus the narration area. Other output sizes are scaled to fit.
-- Import helpers from `@tsukaima/sdk`, such as `getRole`, `getAsset`, `assetUrl`, and `useEntrance`. See [`sdk.ts`](../packages/render/src/sdk.ts).
+- Import helpers from `@tsukaima/sdk`, such as `getRole`, `getAsset`, `assetUrl`, `useEntrance`, `useCue`, and `useActiveCue`. See [`sdk.ts`](../packages/render/src/sdk.ts).
 - A directory without `index.tsx` declares a template that is planned but cannot be rendered yet.
 - Reusing the id of a built-in template (`title` or `closing`) replaces it for your topic.
 - Put shared code in files or directories that start with `_`.
@@ -274,10 +332,13 @@ ln -s ../../my-topic-assets assets/my-topic
 
 ```text
 assets/my-topic/
-  shared/               assets reused across episodes, managed by AssetStore
+  shared/               assets reused across episodes
+    _keep/              long-lived files that pruning never deletes
   episodes/<episode>/   media for one episode, such as narration audio
   usage.sqlite3         usage history, created automatically
 ```
+
+`AssetStore` manages downloaded files under `shared/<namespace>/`. Directories whose names start with `_`, including `_keep/` and `_aliases/`, are left alone. Put presenter art, fonts, and other long-lived files in `shared/_keep/`. `_keep/` must be a real directory inside `shared/`; a symlink out of that tree is rejected.
 
 Git ignores everything in `assets/` except `test-topic/`. Use `--assets-dir` or `TSUKAIMA_ASSETS_DIR` to read from another directory that holds one folder per topic.
 
@@ -319,7 +380,7 @@ uv run tsukaima assets stats --topic my-topic --since 2027-01-01 --by entity --f
 
 ## Preview and render
 
-Describe an episode in a Timeline JSON file, such as `fixtures/my-topic/episodes/sample/timeline.json`. An asset with `"scope": "shared"` is read from `assets/<topic>/shared/`. Other assets and audio are read from `assets/<topic>/episodes/<episode_id>/`, or from beside the timeline when the topic has no asset directory.
+Describe an episode in a Timeline JSON file, such as `fixtures/my-topic/episodes/sample/timeline.json`. An asset with `"scope": "shared"` is read from `assets/<topic>/shared/`. Long-lived shared files belong in `shared/_keep/`. Other assets and audio are read from `assets/<topic>/episodes/<episode_id>/`, or from beside the timeline when the topic has no asset directory.
 
 ```json
 {
@@ -329,11 +390,12 @@ Describe an episode in a Timeline JSON file, such as `fixtures/my-topic/episodes
   "target_duration_sec": { "min": 60, "max": 120 },
   "assets": {
     "host": {
-      "path": "host.png",
+      "path": "_keep/host.png",
       "media_type": "image/png",
       "source_url": "https://example.com/host",
       "credit": "Example Studio",
-      "license": "CC-BY-4.0"
+      "license": "CC-BY-4.0",
+      "scope": "shared"
     }
   },
   "scenes": [
@@ -342,17 +404,35 @@ Describe an episode in a Timeline JSON file, such as `fixtures/my-topic/episodes
       "segment": "ranking",
       "template": "ranking_list",
       "narration": "Here is this week's ranking.",
+      "speaker": "host",
+      "delivery": "excited",
       "duration_ms": 5000,
-      "visuals": [{ "kind": "chart", "data": { "items": ["First", "Second"] } }]
+      "visuals": [
+        { "kind": "chart", "data": { "items": ["First", "Second"] } },
+        { "kind": "portrait", "asset_id": "host" }
+      ],
+      "cues": [
+        { "action": "highlight", "target": "first", "char_offset": 0 }
+      ]
     }
   ]
 }
 ```
 
+`speaker` and `delivery` are optional. An undeclared speaker or delivery is rejected before synthesis. `cues[]` mark positions in `narration`; `speak` fills `at_ms`. A scene with no cues keeps the template's default animation.
+
+A runnable sample with committed media is [`fixtures/test-topic/episodes/one/timeline.json`](../fixtures/test-topic/episodes/one/timeline.json). See its [fixture notes](../fixtures/test-topic/README.md).
+
 ```bash
 uv run tsukaima preview --fixture fixtures/my-topic/episodes/sample/timeline.json
 uv run tsukaima render --fixture fixtures/my-topic/episodes/sample/timeline.json
 ```
+
+To synthesize narration for a new topic:
+
+1. Keep the topic's asset directory outside the repository. `speak` writes audio to `episodes/<episode>/speech/`.
+2. Run `uv run tsukaima speak --fixture fixtures/my-topic/episodes/sample/timeline.json`.
+3. Render `outputs/my-topic/sample/06-timeline.aligned.json`.
 
 `uv run pytest` validates every topic in `topics/` and every `fixtures/*/episodes/*/timeline.json`. When a fixture has an `analysis.json` beside it, the test also runs the topic's bindings and checks. The tests neither look for your media files nor render your templates, so use `tsukaima preview` or `tsukaima render` to see the result.
 

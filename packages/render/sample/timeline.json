@@ -31,9 +31,15 @@
       ],
       "bgm_mood": null,
       "transition": "fade",
+      "speaker": null,
+      "delivery": null,
       "audio_path": null,
+      "audio_offset_ms": 0,
       "duration_ms": 3000,
       "words": [],
+      "words_estimated": false,
+      "cues": [],
+      "subtitles": [],
       "duration_frames": 90
     },
     {
@@ -55,9 +61,15 @@
       ],
       "bgm_mood": null,
       "transition": "fade",
+      "speaker": null,
+      "delivery": null,
       "audio_path": null,
+      "audio_offset_ms": 0,
       "duration_ms": 3000,
       "words": [],
+      "words_estimated": false,
+      "cues": [],
+      "subtitles": [],
       "duration_frames": 90
     }
   ]

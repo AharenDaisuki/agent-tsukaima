@@ -25,6 +25,7 @@ from tsukaima.plugins import EntryPoint
 from tsukaima.sources import DataSource, TopicSources, VisualAssetSource, load_source
 from tsukaima.templates import SceneTemplates, discover_templates
 from tsukaima.theme import BUILTIN_TRANSITIONS
+from tsukaima.tts.speech import SpeechConfig, default_speech
 
 
 class ScriptStyle(Contract):
@@ -55,6 +56,7 @@ class _TopicFields(Contract):
     mcp_servers: dict[Slug, McpServerSpec] = {}
     checks: dict[Slug, EntryPoint] = {}
     prompts: PromptPack = PromptPack()
+    speech: SpeechConfig | None = None
 
     @model_validator(mode="after")
     def _no_builtin_clash(self) -> Self:
@@ -114,6 +116,9 @@ class Topic(_TopicFields):
 
     def has_transition(self, name: str) -> bool:
         return name in BUILTIN_TRANSITIONS or name in self.transitions
+
+    def resolved_speech(self) -> SpeechConfig:
+        return self.speech if self.speech is not None else default_speech(self.language)
 
     def data_sources(self) -> dict[str, DataSource]:
         return {

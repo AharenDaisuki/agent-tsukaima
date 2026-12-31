@@ -14,7 +14,9 @@ import typer
 
 from tsukaima import __version__
 from tsukaima.assets import CachePolicy, open_store
+from tsukaima.env import load_env
 from tsukaima.render import RenderError, preview_fixture, render_fixture
+from tsukaima.tts.pipeline import speak_fixture
 from tsukaima.usage import AssetStats, EntityStats
 
 FixtureOption = Annotated[Path, typer.Option("--fixture", help="Path to a Timeline JSON fixture.")]
@@ -59,6 +61,7 @@ def main(
     ] = False,
 ) -> None:
     """Run Tsukaima commands."""
+    load_env()
 
 
 @app.command()
@@ -89,6 +92,25 @@ def render(
     with _reported():
         target = render_fixture(fixture, out, topics_dir, assets_dir)
     typer.echo(f"Rendered {target}")
+
+
+@app.command()
+def speak(
+    fixture: FixtureOption,
+    out: Annotated[
+        Path | None,
+        typer.Option(
+            "--out",
+            help="Aligned Timeline JSON. Defaults under outputs/<topic>/<episode>/.",
+        ),
+    ] = None,
+    topics_dir: TopicsOption = None,
+    assets_dir: AssetsOption = None,
+) -> None:
+    """Synthesize narration and write an aligned Timeline."""
+    with _reported():
+        target = speak_fixture(fixture, out, topics_dir, assets_dir)
+    typer.echo(f"Wrote {target}")
 
 
 @app.command()

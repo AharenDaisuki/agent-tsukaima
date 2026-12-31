@@ -72,6 +72,29 @@ class Word(Contract):
         return self
 
 
+class Cue(Contract):
+    """A timed action in a scene. `char_offset` is a position in `narration`."""
+
+    action: Slug
+    target: Slug
+    char_offset: int = Field(ge=0)
+    at_ms: int | None = Field(default=None, ge=0)
+
+
+class Subtitle(Contract):
+    """One on-screen caption. Times are relative to the scene start."""
+
+    text: Text
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.end_ms < self.start_ms:
+            raise ValueError("subtitle end_ms must not be before start_ms")
+        return self
+
+
 class Scene(Contract):
     id: Slug
     segment: Slug | None = None
@@ -80,14 +103,42 @@ class Scene(Contract):
     visuals: list[Visual] = Field(min_length=1)
     bgm_mood: str | None = None
     transition: Slug = "fade"
+    speaker: Slug | None = None
+    delivery: Slug | None = None
     audio_path: RelativePath | None = None
+    audio_offset_ms: int = Field(default=0, ge=0)
     duration_ms: PositiveInt | None = None
     words: list[Word] = []
+    words_estimated: bool = False
+    cues: list[Cue] = []
+    subtitles: list[Subtitle] = []
     duration_frames: PositiveInt | None = None
 
     @model_validator(mode="after")
     def _unique_roles(self) -> Self:
         ensure_unique([v.role for v in self.visuals if v.role], "visual role")
+        return self
+
+    @model_validator(mode="after")
+    def _cues_and_timing(self) -> Self:
+        length = len(self.narration)
+        previous = -1
+        timed = [cue.at_ms for cue in self.cues if cue.at_ms is not None]
+        if timed != sorted(timed):
+            raise ValueError(f"scene {self.id} cues must be sorted by at_ms")
+        for cue in self.cues:
+            if cue.char_offset > length:
+                raise ValueError(
+                    f"scene {self.id} cue char_offset {cue.char_offset} is past the narration"
+                )
+            if cue.at_ms is not None:
+                if cue.at_ms < previous:
+                    raise ValueError(f"scene {self.id} cues must be sorted by at_ms")
+                previous = cue.at_ms
+                if self.duration_ms is not None and cue.at_ms > self.duration_ms:
+                    raise ValueError(f"scene {self.id} cue at_ms {cue.at_ms} is past duration_ms")
+        if self.duration_ms is not None and self.audio_offset_ms > self.duration_ms:
+            raise ValueError(f"scene {self.id} audio_offset_ms is past duration_ms")
         return self
 
 

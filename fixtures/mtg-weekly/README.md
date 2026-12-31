@@ -1,21 +1,27 @@
 # MTGWeekly fixture
 
-Offline sample for testing the contracts. To see the result, preview or render it yourself:
+Offline sample for testing the contracts. From a fresh clone, install dependencies as described in the [README](../../README.md), then prepare the media and render:
 
 ```bash
+mkdir -p ../mtg-weekly/shared ../mtg-weekly/episodes/sample
+ln -s ../../mtg-weekly assets/mtg-weekly
+uv run python fixtures/mtg-weekly/prepare.py
 uv run tsukaima preview --fixture fixtures/mtg-weekly/episodes/sample/timeline.json
 uv run tsukaima render --fixture fixtures/mtg-weekly/episodes/sample/timeline.json
 ```
 
-The media is not part of this repository. Keep it in a directory beside your checkout and link it in:
+The media is not part of this repository. Keep it in a directory beside your checkout and link it in as shown above.
+
+`prepare.py` downloads the two sample card images through `AssetStore` and writes `episodes/sample/test-tone.m4a` with FFmpeg. Each image must sit at the `path` given in `timeline.json`. `uv run pytest` checks only the contracts. Pruning may remove images from `shared/`, so restore any missing image before rendering.
+
+To hear real narration instead of the test tone:
 
 ```bash
-ln -s ../../mtg-weekly assets/mtg-weekly
+uv run tsukaima speak --fixture fixtures/mtg-weekly/episodes/sample/timeline.json
+uv run tsukaima render --fixture outputs/mtg-weekly/sample/06-timeline.aligned.json
 ```
 
-That directory holds the card images under `shared/` and the audio in `episodes/sample/test-tone.m4a`. Each image must sit at the `path` given in `timeline.json`. `uv run pytest` checks only the contracts. Pruning may remove images from `shared/`, so restore any missing image before rendering.
-
-The numbers in `analysis.json` are made up for testing. They do not describe real tournament results. The 40-second sample covers only the Meta Share and Silver Bullet segments.
+The numbers in `analysis.json` are made up for testing. They do not describe real tournament results. The 40-second sample covers only the Meta Share and Silver Bullet segments. `episodes/spoken/` lengthens one narration so alignment can be checked.
 
 ## Card images
 
@@ -28,4 +34,4 @@ The card images are © Wizards of the Coast LLC and are not covered by this proj
 
 ## Audio
 
-`test-tone.m4a` is a synthesized 40-second test track generated with FFmpeg.
+`test-tone.m4a` is a synthesized 40-second test track generated with FFmpeg. After `tsukaima speak`, narration audio lives under `episodes/<episode>/speech/`.
