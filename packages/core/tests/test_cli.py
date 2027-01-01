@@ -12,6 +12,7 @@ def test_help_lists_placeholder_commands() -> None:
     assert "run" in result.stdout
     assert "render" in result.stdout
     assert "speak" in result.stdout
+    assert "mcp" in result.stdout
 
 
 def test_version_prints_package_version() -> None:

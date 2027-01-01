@@ -255,6 +255,8 @@ Each entry is called with `config` as keyword arguments and must return an imple
 - A `VisualAssetSource` implements `resolve(entity_ref) -> list[VisualAsset]`. Return the best candidate first and an empty list when nothing matches. Use `label` to tell candidates apart and `metadata` for facts your rules need.
 - `kinds` limits an asset source to some marker kinds. Leave it out to serve all of them. Candidates from several sources are joined in declaration order, and every `asset_id` must be unique.
 
+Complete weekly data source: [`topics/mtg-weekly/sources/weekly.py`](../topics/mtg-weekly/sources/weekly.py).
+
 ## Declare MCP servers
 
 Name the MCP servers your topic uses in `topic.json`:
@@ -273,7 +275,21 @@ Tsukaima looks for `mcp/feed-mcp/server.json` in the topic first and then in `pa
 
 The MCP client starts each declared server over stdio with that command, arguments, and working directory. It passes the server's `config` object as JSON in `TSUKAIMA_MCP_CONFIG`. If `TSUKAIMA_ASSETS_DIR` is set, the client forwards it as well. Use the client to list and call tools, then close the process. Topic code can resolve the same declarations from a topic directory with `resolve_topic_mcp_servers()`.
 
-The shared Scryfall server is one example of a visual-asset MCP. Its tools are `resolve_card`, `search_cards`, `get_card`, and `cache_art`. `search_cards` accepts structured fields such as `name`, `set_code`, `artist`, `colors`, and `types`. The server compiles those fields into a Scryfall query. Disabled fields stay in the server catalog so they can be reopened later. See [`packages/mcp-servers/scryfall-mcp/README.md`](../packages/mcp-servers/scryfall-mcp/README.md).
+The same declarations are available from the command line, separate from rendering:
+
+```bash
+uv run tsukaima mcp list --topic my-topic
+uv run tsukaima mcp tools --topic my-topic --server feed
+uv run tsukaima mcp call --topic my-topic --server feed --tool echo --args '{"text":"hello"}'
+```
+
+`list` prints the declared names without starting a server. `tools` and `call` start the named declaration, then stop it. `--args` is a JSON object. An agent can use these commands to operate any MCP the topic declares.
+
+MCP examples:
+
+- Complete topic declaration: [`topics/mtg-weekly/topic.json`](../topics/mtg-weekly/topic.json)
+- Shared card lookup and image cache: [`packages/mcp-servers/scryfall-mcp/README.md`](../packages/mcp-servers/scryfall-mcp/README.md)
+- Shared weekly tournament statistics: [`packages/mcp-servers/mtg-meta-mcp/README.md`](../packages/mcp-servers/mtg-meta-mcp/README.md)
 
 ## Turn analysis fields into visuals
 

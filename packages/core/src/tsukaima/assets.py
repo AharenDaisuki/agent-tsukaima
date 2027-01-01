@@ -199,6 +199,31 @@ class AssetStore:
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
+    def replace(self, namespace: str, key: str, fetched: FetchedAsset) -> StoredAsset:
+        """Store an asset atomically, overwriting an intact asset that is already there."""
+        target = self._dir(namespace, key)
+        record = AssetRecord(
+            **fetched.model_dump(exclude={"content", "extension"}),
+            schema_version=SCHEMA_VERSION,
+            namespace=namespace,
+            key=key,
+            file=f"media{fetched.extension}",
+            size=len(fetched.content),
+            sha256=hashlib.sha256(fetched.content).hexdigest(),
+        )
+        target.parent.mkdir(parents=True, exist_ok=True)
+        work = Path(tempfile.mkdtemp(prefix=".tmp-", dir=target.parent))
+        try:
+            (work / record.file).write_bytes(fetched.content)
+            (work / MANIFEST).write_text(record.model_dump_json(indent=2) + "\n", "utf-8")
+            work.chmod(DIR_MODE)
+            if target.exists():
+                self._discard(target)
+            os.rename(work, target)
+            return StoredAsset(record, self.root)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
     @staticmethod
     def _discard(directory: Path) -> None:
         trash = Path(tempfile.mkdtemp(prefix=".tmp-", dir=directory.parent))

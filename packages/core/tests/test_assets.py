@@ -98,6 +98,19 @@ def test_concurrent_writer_wins(tmp_path):
     assert store.get_or_fetch("src", "k", race).path.read_bytes() == b"first"
 
 
+def test_replace_overwrites_and_put_keeps_existing(tmp_path):
+    store = AssetStore(tmp_path)
+    store.put("src", "k", fetched(b"first"))
+    store.replace("src", "k", fetched(b"second"))
+    replaced = store.get("src", "k")
+    assert replaced is not None
+    assert replaced.path.read_bytes() == b"second"
+    store.put("src", "k", fetched(b"third"))
+    kept = store.get("src", "k")
+    assert kept is not None
+    assert kept.path.read_bytes() == b"second"
+
+
 def test_alias(tmp_path):
     store = AssetStore(tmp_path)
     assert store.lookup("Alpha") is None

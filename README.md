@@ -48,15 +48,18 @@ uv run tsukaima preview --fixture fixtures/test-topic/episodes/one/timeline.json
 uv run tsukaima speak --fixture fixtures/mtg-weekly/episodes/sample/timeline.json
 uv run tsukaima assets stats --topic <topic>
 uv run tsukaima assets prune --topic <topic> --dry-run
+uv run tsukaima mcp list --topic my-topic
+uv run tsukaima mcp tools --topic my-topic --server feed
+uv run tsukaima mcp call --topic my-topic --server feed --tool echo --args '{"text":"hello"}'
 uv run pytest
 uv run ruff check
 uv run ruff format --check
 pnpm typecheck
 ```
 
-`tsukaima render` validates a Timeline JSON file and renders it offline to `outputs/<topic>/<episode>.mp4`. Pass `--out <file>.mp4` to choose another location. `tsukaima preview` opens the same file in Remotion Studio. `tsukaima speak` synthesizes narration with the backend named by `TSUKAIMA_TTS_BACKEND` (default `edge`) and writes `outputs/<topic>/<episode>/06-timeline.aligned.json`. `speak` writes audio under the topic's asset directory, so that directory must sit outside the repository.
+`tsukaima render` validates a Timeline JSON file and renders it offline to `outputs/<topic>/<episode>.mp4`. Pass `--out <file>.mp4` to choose another location. `tsukaima preview` opens the same file in Remotion Studio. `tsukaima speak` synthesizes narration with the backend named by `TSUKAIMA_TTS_BACKEND` (default `edge`) and writes `outputs/<topic>/<episode>/06-timeline.aligned.json`. `speak` writes audio under the topic's asset directory, so that directory must sit outside the repository. `tsukaima mcp` lists the servers declared by a topic and can start one of them to list or call tools. Fetching data or caching media through MCP stays separate from rendering.
 
-Available now: `render`, `preview`, `speak`, `assets`, the stdio MCP client, and Scryfall card lookup with local image cache. The Scryfall MCP exposes `resolve_card`, structured `search_cards`, `get_card`, and `cache_art`. Agents pass search fields such as name, set, artist, colors, and type; they do not write Scryfall query syntax. Not wired into a single pipeline yet: `tsukaima run` is still a placeholder; Agent orchestration and tournament data sources come in later phases.
+Available now: `render`, `preview`, `speak`, `assets`, `mcp`, the stdio MCP client, Scryfall card lookup with local image cache, and weekly online-event statistics. The Scryfall MCP exposes `resolve_card`, structured `search_cards`, `get_card`, and `cache_art`. Agents pass search fields such as name, set, artist, colors, and type; they do not write Scryfall query syntax. The mtg-meta MCP reads Videre Project and mtg-meta-analyzer data for a chosen format, keeps Videre Challenge, League, Qualifier, Showcase, and Championship events, caches analyzer paper-event JSON, and returns the six weekly segment payloads from online events. Not wired into a single pipeline yet: `tsukaima run` is still a placeholder, and Agent orchestration comes in a later phase.
 
 `test-topic` ships with its media, so it renders in a fresh clone. See its [fixture notes](fixtures/test-topic/README.md). Media for real topics is kept outside the repository. After a fresh clone, follow the [MTGWeekly fixture notes](fixtures/mtg-weekly/README.md) to prepare media and render the sample.
 
@@ -75,7 +78,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for notes on working on Tsukaima itself.
 ```text
 packages/core/          Python CLI, contracts, and render command
 packages/render/        Remotion composition and shared templates
-packages/mcp-servers/   Shared MCP servers, including structured Scryfall search and image cache
+packages/mcp-servers/   Shared MCP servers, including Scryfall lookup and weekly tournament statistics
 topics/mtg-weekly/      First topic: config, segments, analysis schema, theme, templates
 topics/test-topic/      Neutral topic used by the core tests
 fixtures/<topic>/       Offline sample analysis, script, and timeline per episode
@@ -95,4 +98,4 @@ Video rendering uses [Remotion](https://www.remotion.dev/). Remotion is source-a
 
 Speech synthesis can use [edge-tts](https://github.com/rany2/edge-tts), which talks to Microsoft Edge's online text-to-speech service. That service is not an official public API, and its license terms are separate from this project's GPL-3.0.
 
-Magic: The Gathering card images are not included in this repository. Tsukaima looks up cards and downloads images from [Scryfall](https://scryfall.com/) and caches them outside the repository. Follow [Scryfall's API guidelines](https://scryfall.com/docs/api) when using that data. The images referenced by the MTGWeekly sample are © Wizards of the Coast LLC and are not covered by the GPL-3.0. See the [fixture notes](fixtures/mtg-weekly/README.md) for their Scryfall sources and artists. Tsukaima is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.
+Magic: The Gathering card images are not included in this repository. Tsukaima looks up cards and downloads images from [Scryfall](https://scryfall.com/) and caches them outside the repository. Follow [Scryfall's API guidelines](https://scryfall.com/docs/api) when using that data. Weekly statistics come from the [Videre Project API](https://videreproject.com/api-reference) and [mtg-meta-analyzer](https://github.com/j6e/mtg-meta-analyzer) public JSON, and are cached outside the repository. Winrate Splitter and Card Impact follow the analyzer's published methods. The images referenced by the MTGWeekly sample are © Wizards of the Coast LLC and are not covered by the GPL-3.0. See the [fixture notes](fixtures/mtg-weekly/README.md) for their Scryfall sources and artists. Tsukaima is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.

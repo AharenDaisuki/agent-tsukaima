@@ -15,6 +15,7 @@ import typer
 from tsukaima import __version__
 from tsukaima.assets import DEFAULT_MAX_IDLE_DAYS, CachePolicy, open_store
 from tsukaima.env import load_env
+from tsukaima.mcp_cli import call_tool, list_declared, list_tools, parse_tool_args
 from tsukaima.render import RenderError, preview_fixture, render_fixture
 from tsukaima.tts.pipeline import speak_fixture
 from tsukaima.usage import AssetStats, EntityStats
@@ -144,6 +145,54 @@ class OutputFormat(StrEnum):
 
 assets_app = typer.Typer(no_args_is_help=True, help="Inspect and clean up shared assets.")
 app.add_typer(assets_app, name="assets")
+
+mcp_app = typer.Typer(no_args_is_help=True, help="List and call MCP servers declared by a topic.")
+app.add_typer(mcp_app, name="mcp")
+
+ServerOption = Annotated[str, typer.Option("--server", help="Declared MCP name, for example feed.")]
+
+
+@mcp_app.command("list")
+def mcp_list(topic: TopicOption, topics_dir: TopicsOption = None) -> None:
+    """List the MCP servers declared by a topic."""
+    with _reported():
+        rows = list_declared(topic, topics_dir)
+    typer.echo(json.dumps(rows, indent=2, ensure_ascii=False))
+
+
+@mcp_app.command("tools")
+def mcp_tools(
+    topic: TopicOption,
+    server: ServerOption,
+    topics_dir: TopicsOption = None,
+    assets_dir: AssetsOption = None,
+) -> None:
+    """Start one declared MCP server and list its tools."""
+    with _reported():
+        names = list_tools(topic, server, topics_dir=topics_dir, assets_dir=assets_dir)
+    typer.echo(json.dumps(names, indent=2, ensure_ascii=False))
+
+
+@mcp_app.command("call")
+def mcp_call(
+    topic: TopicOption,
+    server: ServerOption,
+    tool: Annotated[str, typer.Option("--tool", help="Tool name, for example echo.")],
+    args: Annotated[str, typer.Option("--args", help="JSON object of tool arguments.")] = "{}",
+    topics_dir: TopicsOption = None,
+    assets_dir: AssetsOption = None,
+) -> None:
+    """Start one declared MCP server, call a tool, and print the JSON result."""
+    with _reported():
+        result = call_tool(
+            topic,
+            server,
+            tool,
+            parse_tool_args(args),
+            topics_dir=topics_dir,
+            assets_dir=assets_dir,
+        )
+    typer.echo(json.dumps(result, indent=2, ensure_ascii=False))
 
 
 def _table(rows: list[list[str]]) -> str:

@@ -33,9 +33,19 @@
     "scryfall": {
       "server": "scryfall-mcp",
       "config": { "topic_id": "mtg-weekly" }
+    },
+    "mtg_meta": {
+      "server": "mtg-meta-mcp",
+      "config": { "topic_id": "mtg-weekly", "format": "Standard" }
     }
   },
   "sources": {
+    "data": {
+      "weekly": {
+        "entry": "sources.weekly:MtgWeeklyData",
+        "config": { "topic_id": "mtg-weekly", "format": "Standard", "days": 7, "mcp": "mtg_meta" }
+      }
+    },
     "assets": {
       "cards": {
         "entry": "sources.scryfall:ScryfallAssets",
