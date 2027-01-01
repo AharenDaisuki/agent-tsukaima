@@ -1,12 +1,15 @@
 import { getVisual, type TemplateProps, useEntrance, useTheme, visualData } from "@tsukaima/sdk";
 import { AbsoluteFill } from "remotion";
 
+const LATE_ENTRANCE_DELAY_FRAMES = 10;
+const TITLE_RISE_PX = 40;
+
 export default function Title({ scene }: TemplateProps) {
   const { colors } = useTheme();
   const visual = getVisual(scene, "text");
   const { subtitle, tagline } = visualData<{ subtitle?: string; tagline?: string }>(visual);
   const enter = useEntrance();
-  const late = useEntrance(10);
+  const late = useEntrance(LATE_ENTRANCE_DELAY_FRAMES);
 
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", textAlign: "center" }}>
@@ -21,7 +24,7 @@ export default function Title({ scene }: TemplateProps) {
           fontWeight: 800,
           margin: "16px 0",
           opacity: enter,
-          transform: `translateY(${(1 - enter) * 40}px)`,
+          transform: `translateY(${(1 - enter) * TITLE_RISE_PX}px)`,
         }}
       >
         {visual.caption}

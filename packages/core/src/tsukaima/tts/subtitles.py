@@ -1,9 +1,11 @@
 """Split word timestamps into at most two subtitle lines per screen."""
 
-from tsukaima.timeline import Scene, Subtitle, Word
+from tsukaima.timeline import MS_PER_SEC, Scene, Subtitle, Word
 
 MAX_LINE_CHARS = 42
 MAX_LINES = 2
+MS_PER_MINUTE = 60_000
+MS_PER_HOUR = 3_600_000
 
 
 def fill_subtitles(scene: Scene) -> list[Subtitle]:
@@ -81,7 +83,7 @@ def episode_srt(scenes: list[Scene]) -> str:
 
 
 def _stamp(ms: int) -> str:
-    hours, rem = divmod(ms, 3_600_000)
-    minutes, rem = divmod(rem, 60_000)
-    seconds, millis = divmod(rem, 1000)
+    hours, rem = divmod(ms, MS_PER_HOUR)
+    minutes, rem = divmod(rem, MS_PER_MINUTE)
+    seconds, millis = divmod(rem, MS_PER_SEC)
     return f"{hours:02d}:{minutes:02d}:{seconds:02d},{millis:03d}"

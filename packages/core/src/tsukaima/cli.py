@@ -13,7 +13,7 @@ from typing import Annotated
 import typer
 
 from tsukaima import __version__
-from tsukaima.assets import CachePolicy, open_store
+from tsukaima.assets import DEFAULT_MAX_IDLE_DAYS, CachePolicy, open_store
 from tsukaima.env import load_env
 from tsukaima.render import RenderError, preview_fixture, render_fixture
 from tsukaima.tts.pipeline import speak_fixture
@@ -216,7 +216,9 @@ def stats(
 def prune(
     topic: TopicOption,
     dry_run: Annotated[bool, typer.Option("--dry-run", help="Only list what would go.")] = False,
-    max_idle_days: Annotated[int, typer.Option(min=0, help="Days an unused asset is kept.")] = 90,
+    max_idle_days: Annotated[
+        int, typer.Option(min=0, help="Days an unused asset is kept.")
+    ] = DEFAULT_MAX_IDLE_DAYS,
     max_bytes: Annotated[
         int | None, typer.Option(min=0, help="Evict the least used assets above this size.")
     ] = None,

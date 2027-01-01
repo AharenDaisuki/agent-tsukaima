@@ -10,7 +10,7 @@ from typing import Annotated, Any
 
 from pydantic import StringConstraints, TypeAdapter, ValidationError
 
-from tsukaima.base import ContractError
+from tsukaima.base import HASH_PREFIX_CHARS, ContractError
 
 EntryPoint = Annotated[
     str, StringConstraints(pattern=r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*:[A-Za-z_]\w*$")
@@ -20,7 +20,7 @@ EntryPoint = Annotated[
 def _topic_package(topic_dir: Path) -> str:
     """Expose `topic_dir` as a uniquely named package so relative imports work."""
     root = topic_dir.resolve()
-    name = "_tsukaima_topic_" + hashlib.sha256(str(root).encode()).hexdigest()[:16]
+    name = "_tsukaima_topic_" + hashlib.sha256(str(root).encode()).hexdigest()[:HASH_PREFIX_CHARS]
     if name not in sys.modules:
         package = types.ModuleType(name)
         package.__path__ = [str(root)]

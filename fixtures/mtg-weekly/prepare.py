@@ -4,70 +4,52 @@ from __future__ import annotations
 
 import json
 import subprocess
-import urllib.request
 from pathlib import Path
 
-from tsukaima.assets import FetchedAsset, open_store
-from tsukaima.markers import EntityRef
+from tsukaima.assets import topic_assets_dir
+from tsukaima.mcp_client import McpClient
+from tsukaima.mcp_servers import resolve_topic_mcp_servers
 
 ROOT = Path(__file__).resolve().parents[2]
+TOPIC_DIR = ROOT / "topics" / "mtg-weekly"
 TIMELINE = Path(__file__).resolve().parent / "episodes" / "sample" / "timeline.json"
-USER_AGENT = "agent-tsukaima/0.1 (https://github.com/)"
-CARDS = {
-    "snakeskin-veil": ("Snakeskin Veil", "tdm", "159", "https://api.scryfall.com/cards/tdm/159"),
-    "monastery-swiftspear": (
-        "Monastery Swiftspear",
-        "bro",
-        "144",
-        "https://api.scryfall.com/cards/bro/144",
-    ),
+CARDS = ("Snakeskin Veil", "Monastery Swiftspear")
+ASSET_IDS = {
+    "Snakeskin Veil": "snakeskin-veil",
+    "Monastery Swiftspear": "monastery-swiftspear",
 }
-
-
-def _get(url: str) -> bytes:
-    request = urllib.request.Request(
-        url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read()
+TONE_HZ = 440
+TONE_DURATION_SEC = 40
 
 
 def download_cards() -> None:
-    store = open_store("mtg-weekly")
+    servers = resolve_topic_mcp_servers(TOPIC_DIR)
+    if "scryfall" not in servers:
+        raise SystemExit("mtg-weekly does not declare the scryfall MCP server")
     timeline = json.loads(TIMELINE.read_text(encoding="utf-8"))
-    for asset_id, (name, set_code, number, api) in CARDS.items():
-        card = json.loads(_get(api))
-        image_url = card["image_uris"]["png"]
-        request = urllib.request.Request(
-            image_url, headers={"User-Agent": USER_AGENT, "Accept": "image/png"}
-        )
-        with urllib.request.urlopen(request, timeout=30) as response:
-            content = response.read()
-        stored = store.get_or_fetch(
-            "scryfall",
-            f"{set_code}/{number}:png",
-            lambda content=content, name=name, card=card: FetchedAsset(
-                content=content,
-                extension=".png",
-                media_type="image/png",
-                entity=EntityRef(kind="CARD", name=name),
-                source_url=card["scryfall_uri"].split("?")[0],
-                credit=card["artist"],
-                license="© Wizards of the Coast LLC",
-                metadata={"image_kind": "png"},
-            ),
-            episode_id="sample",
-            entity=EntityRef(kind="CARD", name=name),
-        )
-        expected = timeline["assets"][asset_id]["path"]
-        if stored.relative_path != expected:
-            raise SystemExit(f"{asset_id} landed at {stored.relative_path}, expected {expected}")
-        print(stored.path)
+    with McpClient(servers["scryfall"]) as client:
+        for name in CARDS:
+            candidates = client.call_tool("resolve_card", {"name": name})
+            if not candidates:
+                raise SystemExit(f"Scryfall has no card named {name}")
+            cached = client.call_tool(
+                "cache_art", {"scryfall_id": candidates[0]["scryfall_id"], "kind": "png"}
+            )
+            asset_id = ASSET_IDS[name]
+            expected = timeline["assets"][asset_id]["path"]
+            if cached["relative_path"] != expected:
+                raise SystemExit(
+                    f"{asset_id} landed at {cached['relative_path']}, expected {expected}"
+                )
+            print(cached["path"])
+            again = client.call_tool(
+                "cache_art", {"scryfall_id": candidates[0]["scryfall_id"], "kind": "png"}
+            )
+            if not again["cache_hit"]:
+                raise SystemExit(f"{asset_id} was downloaded again instead of hitting the cache")
 
 
 def write_tone() -> None:
-    from tsukaima.assets import topic_assets_dir
-
     home = topic_assets_dir("mtg-weekly")
     if home is None:
         raise SystemExit("link assets/mtg-weekly to a directory outside the repository first")
@@ -80,7 +62,7 @@ def write_tone() -> None:
             "-f",
             "lavfi",
             "-i",
-            "sine=frequency=440:duration=40",
+            f"sine=frequency={TONE_HZ}:duration={TONE_DURATION_SEC}",
             "-c:a",
             "aac",
             str(target),

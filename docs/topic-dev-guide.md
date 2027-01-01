@@ -271,7 +271,9 @@ Tsukaima looks for `mcp/feed-mcp/server.json` in the topic first and then in `pa
 { "schema_version": 1, "command": "uv", "args": ["run", "python", "server.py"] }
 ```
 
-This only declares servers. Starting them and passing `config` will come with the MCP client.
+The MCP client starts each declared server over stdio with that command, arguments, and working directory. It passes the server's `config` object as JSON in `TSUKAIMA_MCP_CONFIG`. If `TSUKAIMA_ASSETS_DIR` is set, the client forwards it as well. Use the client to list and call tools, then close the process. Topic code can resolve the same declarations from a topic directory with `resolve_topic_mcp_servers()`.
+
+The shared Scryfall server is one example of a visual-asset MCP. Its tools are `resolve_card`, `search_cards`, `get_card`, and `cache_art`. `search_cards` accepts structured fields such as `name`, `set_code`, `artist`, `colors`, and `types`. The server compiles those fields into a Scryfall query. Disabled fields stay in the server catalog so they can be reopened later. See [`packages/mcp-servers/scryfall-mcp/README.md`](../packages/mcp-servers/scryfall-mcp/README.md).
 
 ## Turn analysis fields into visuals
 

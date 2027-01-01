@@ -2,6 +2,8 @@ from tsukaima.sources import VisualAsset, WeeklySnapshot
 
 from .helper import LABEL
 
+DEFAULT_CANDIDATE_COUNT = 2
+
 
 class FakeData:
     def __init__(self, label: str):
@@ -17,7 +19,7 @@ class BrokenData:
 
 
 class FakeAssets:
-    def __init__(self, prefix: str, count: int = 2):
+    def __init__(self, prefix: str, count: int = DEFAULT_CANDIDATE_COUNT):
         self.prefix = prefix
         self.count = count
 

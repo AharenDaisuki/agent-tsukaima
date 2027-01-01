@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
 from collections.abc import Iterator
@@ -24,6 +25,16 @@ from tsukaima.topic import Topic, load_topic
 from tsukaima.tts.subtitles import fill_subtitles
 
 COMPOSITION = "Timeline"
+_EXIT_OK = 0
+_SIGNAL_EXIT_OFFSET = 128
+_PREVIEW_OK_RETURNCODES = frozenset(
+    {
+        _EXIT_OK,
+        _SIGNAL_EXIT_OFFSET + signal.SIGINT,
+        -signal.SIGINT,
+        -signal.SIGTERM,
+    }
+)
 
 
 class RenderError(RuntimeError):
@@ -215,5 +226,5 @@ def preview_fixture(
             result = subprocess.run([binary, "studio", *flags], cwd=render_dir, check=False)
         except KeyboardInterrupt:
             return
-    if result.returncode not in (0, 130, -2, -15):
+    if result.returncode not in _PREVIEW_OK_RETURNCODES:
         raise RenderError(f"Remotion Studio exited with status {result.returncode}")

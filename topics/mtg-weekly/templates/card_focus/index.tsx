@@ -1,7 +1,12 @@
 import { assetUrl, getAsset, getVisual, type TemplateProps, useEntrance, useTheme, visualData } from "@tsukaima/sdk";
 import type { ReactNode } from "react";
-import { AbsoluteFill, Img } from "remotion";
+import { AbsoluteFill } from "remotion";
+import { CardImage, isCroppedArt } from "../_shared/CardImage";
 import { Delta } from "../_shared/Delta";
+
+const LATE_ENTRANCE_DELAY_FRAMES = 10;
+const TEXT_SLIDE_PX = 40;
+const PCT_DISPLAY_DECIMALS = 1;
 
 type CardData = {
   heading?: string;
@@ -24,25 +29,16 @@ function Stat({ label, children }: { label: string; children: ReactNode }) {
 export default function CardFocus({ scene, assets }: TemplateProps) {
   const { colors } = useTheme();
   const visual = getVisual(scene, "image");
+  const asset = getAsset(assets, visual);
   const data = visualData<CardData>(visual);
   const enter = useEntrance();
-  const late = useEntrance(10);
+  const late = useEntrance(LATE_ENTRANCE_DELAY_FRAMES);
+  const cropped = isCroppedArt(asset.metadata?.image_kind);
 
   return (
     <AbsoluteFill style={{ flexDirection: "row", alignItems: "center", padding: "60px 160px 20px", gap: 100 }}>
-      <Img
-        src={assetUrl(getAsset(assets, visual))}
-        style={{
-          width: 560,
-          height: 780,
-          flexShrink: 0,
-          objectFit: "contain",
-          opacity: enter,
-          transform: `scale(${0.92 + enter * 0.08})`,
-          filter: "drop-shadow(0 24px 40px rgba(0,0,0,0.6))",
-        }}
-      />
-      <div style={{ flex: 1, opacity: late, transform: `translateX(${(1 - late) * 40}px)` }}>
+      <CardImage src={assetUrl(asset)} width={560} height={780} opacity={enter} />
+      <div style={{ flex: 1, opacity: late, transform: `translateX(${(1 - late) * TEXT_SLIDE_PX}px)` }}>
         {data.heading && (
           <div style={{ fontSize: 32, letterSpacing: 6, textTransform: "uppercase", color: colors.accent }}>
             {data.heading}
@@ -52,7 +48,9 @@ export default function CardFocus({ scene, assets }: TemplateProps) {
         {data.archetype && <div style={{ fontSize: 40, color: colors.muted }}>{data.archetype}</div>}
         {data.summary && <div style={{ fontSize: 40, lineHeight: 1.4, marginTop: 40 }}>{data.summary}</div>}
         <div style={{ display: "flex", gap: 32, marginTop: 48 }}>
-          {data.play_rate_pct !== undefined && <Stat label="Play rate">{data.play_rate_pct.toFixed(1)}%</Stat>}
+          {data.play_rate_pct !== undefined && (
+            <Stat label="Play rate">{data.play_rate_pct.toFixed(PCT_DISPLAY_DECIMALS)}%</Stat>
+          )}
           {data.delta_pct !== undefined && (
             <Stat label="Weekly change">
               <Delta value={data.delta_pct} size={64} />
@@ -60,6 +58,9 @@ export default function CardFocus({ scene, assets }: TemplateProps) {
           )}
         </div>
         {visual.credit && <div style={{ fontSize: 26, color: colors.muted, marginTop: 32 }}>Art: {visual.credit}</div>}
+        {cropped && asset.license && (
+          <div style={{ fontSize: 22, color: colors.muted, marginTop: 12 }}>{asset.license}</div>
+        )}
       </div>
     </AbsoluteFill>
   );

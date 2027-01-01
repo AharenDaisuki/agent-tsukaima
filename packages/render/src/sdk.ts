@@ -8,6 +8,8 @@ export type { Asset, Cue, Scene, Theme, Visual };
 
 /** Templates are laid out on this canvas and scaled to the output size. */
 export const CANVAS = { width: 1920, height: 1080 } as const;
+export const MS_PER_SEC = 1000;
+const ENTRANCE_SPRING_DAMPING = 200;
 
 export type TemplateProps = { scene: Scene; assets: Record<string, Asset> };
 export type Template = ComponentType<TemplateProps>;
@@ -44,7 +46,7 @@ export function useCue(): { progress: number; cue: Cue | null } {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (scene.cues.length === 0) return { progress: 0, cue: null };
-  const now = (frame / fps) * 1000;
+  const now = (frame / fps) * MS_PER_SEC;
   let active: Cue | null = null;
   let started = 0;
   for (const cue of scene.cues) {
@@ -70,7 +72,7 @@ export function useActiveCue(): Cue | null {
 export function useEntrance(delay = 0): number {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  return spring({ frame: frame - delay, fps, config: { damping: 200 } });
+  return spring({ frame: frame - delay, fps, config: { damping: ENTRANCE_SPRING_DAMPING } });
 }
 
 export function findVisual(scene: Scene, kind: string): Visual | undefined {

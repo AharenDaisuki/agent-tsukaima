@@ -84,10 +84,17 @@ def test_cropped_art_needs_credit(topic):
     asset.metadata["image_kind"] = "png"
     prepare_timeline(timeline, topic, None)
 
-    asset.metadata["image_kind"] = "art_crop"
-    for missing in (None, "", "  "):
-        visual.credit = missing
-        with pytest.raises(ContractError, match="artist"):
+    for kind in ("art_crop", "art"):
+        asset.metadata["image_kind"] = kind
+        for missing in (None, "", "  "):
+            visual.credit = missing
+            with pytest.raises(ContractError, match="artist"):
+                prepare_timeline(timeline, topic, None)
+        visual.credit = asset.credit
+        prepare_timeline(timeline, topic, None)
+
+        asset.license = None
+        with pytest.raises(ContractError, match="copyright"):
             prepare_timeline(timeline, topic, None)
-    visual.credit = asset.credit
-    prepare_timeline(timeline, topic, None)
+        asset.license = "© Wizards of the Coast LLC"
+        prepare_timeline(timeline, topic, None)

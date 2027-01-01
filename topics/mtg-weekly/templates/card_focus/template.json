@@ -27,7 +27,7 @@
       },
       "rules": [
         {
-          "description": "A cropped card image must show the artist's name.",
+          "description": "A cropped card image must show the artist's name and copyright.",
           "schema": {
             "if": {
               "properties": {
@@ -35,19 +35,24 @@
                   "type": "object",
                   "properties": {
                     "metadata": {
-                      "properties": { "image_kind": { "const": "art_crop" } },
+                      "properties": { "image_kind": { "enum": ["art_crop", "art"] } },
                       "required": ["image_kind"]
                     }
                   },
                   "required": ["metadata"]
                 }
-              }
+              },
+              "required": ["asset"]
             },
             "then": {
               "properties": {
                 "visual": {
                   "properties": { "credit": { "type": "string", "pattern": "\\S" } },
                   "required": ["credit"]
+                },
+                "asset": {
+                  "properties": { "license": { "type": "string", "pattern": "\\S" } },
+                  "required": ["license"]
                 }
               }
             }

@@ -18,7 +18,7 @@ tsukaima = { workspace = true }
 
 [tool.ruff]
 target-version = "py312"
-src = ["packages/core/src", "packages/core/tests", "scripts/lib"]
+src = ["packages/core/src", "packages/core/tests", "packages/mcp-servers", "scripts/lib"]
 line-length = 100
 
 [tool.ruff.lint]

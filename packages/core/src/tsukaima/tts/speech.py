@@ -14,11 +14,13 @@ DEFAULT_EDGE_VOICES = {
     "de": "de-DE-KatjaNeural",
     "es": "es-ES-ElviraNeural",
 }
+DEFAULT_PADDING_BEFORE_MS = 250
+DEFAULT_PADDING_AFTER_MS = 350
 
 
 class PaddingMs(Contract):
-    before: int = Field(default=250, ge=0)
-    after: int = Field(default=350, ge=0)
+    before: int = Field(default=DEFAULT_PADDING_BEFORE_MS, ge=0)
+    after: int = Field(default=DEFAULT_PADDING_AFTER_MS, ge=0)
 
 
 class SpeakerBackend(Contract):

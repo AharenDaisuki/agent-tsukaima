@@ -15,6 +15,7 @@ from pydantic import (
 )
 
 SCHEMA_VERSION = 1
+HASH_PREFIX_CHARS = 16
 
 Slug = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")]
 Text = Annotated[str, StringConstraints(min_length=1)]

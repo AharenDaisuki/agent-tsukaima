@@ -35,8 +35,8 @@ def find_topics_dir(explicit: Path | None = None) -> Path | None:
     if from_env := _from_env(TOPICS_ENV):
         return from_env
     render_dir = find_render_dir()
-    if render_dir is not None and len(render_dir.parents) >= 2:
-        sibling = render_dir.parents[1] / "topics"
+    if render_dir is not None and render_dir.parent.name == "packages":
+        sibling = render_dir.parent.parent / "topics"
         if sibling.is_dir():
             return sibling
     for candidate in _candidates():
@@ -58,7 +58,7 @@ def find_checkout() -> Path | None:
     """Return the Tsukaima checkout that holds the render package, if there is one."""
     render_dir = find_render_dir()
     if render_dir is not None and render_dir.parent.name == "packages":
-        return render_dir.parents[1]
+        return render_dir.parent.parent
     return None
 
 
@@ -75,5 +75,5 @@ def find_assets_dir(explicit: Path | None = None) -> Path | None:
 def default_output_dir() -> Path:
     render_dir = find_render_dir()
     if render_dir is not None and render_dir.parent.name == "packages":
-        return render_dir.parents[1] / "outputs"
+        return render_dir.parent.parent / "outputs"
     return Path.cwd() / "outputs"

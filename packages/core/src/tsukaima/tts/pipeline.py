@@ -22,6 +22,7 @@ from tsukaima.tts.speech import Speaker, SpeakerBackend, SpeechConfig
 from tsukaima.tts.subtitles import episode_srt, split_subtitles
 
 logger = logging.getLogger(__name__)
+ALIGNED_TIMELINE_NAME = "06-timeline.aligned.json"
 
 
 def speak_fixture(
@@ -243,5 +244,4 @@ def _episode_dir(timeline: Timeline, assets_dir: Path | None) -> Path:
 
 
 def _default_out(timeline: Timeline) -> Path:
-    name = "06-timeline.aligned.json"
-    return default_output_dir() / timeline.topic_id / timeline.episode_id / name
+    return default_output_dir() / timeline.topic_id / timeline.episode_id / ALIGNED_TIMELINE_NAME

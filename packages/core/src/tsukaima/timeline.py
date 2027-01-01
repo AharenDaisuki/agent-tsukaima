@@ -16,10 +16,15 @@ from tsukaima.base import (
 )
 from tsukaima.episode import DurationRange
 
+MS_PER_SEC = 1000
+DEFAULT_FPS = 30
+DEFAULT_WIDTH_PX = 1920
+DEFAULT_HEIGHT_PX = 1080
+
 
 def frames_for(duration_ms: int, fps: int) -> int:
     """Return the number of frames needed to cover `duration_ms`, rounding up."""
-    return -(-duration_ms * fps // 1000)
+    return -(-duration_ms * fps // MS_PER_SEC)
 
 
 AssetScope = Literal["episode", "shared"]
@@ -145,9 +150,9 @@ class Scene(Contract):
 class Timeline(VersionedContract):
     topic_id: Slug
     episode_id: Slug
-    fps: PositiveInt = 30
-    width: PositiveInt = 1920
-    height: PositiveInt = 1080
+    fps: PositiveInt = DEFAULT_FPS
+    width: PositiveInt = DEFAULT_WIDTH_PX
+    height: PositiveInt = DEFAULT_HEIGHT_PX
     target_duration_sec: DurationRange
     assets: dict[Slug, Asset] = {}
     audio_path: RelativePath | None = None

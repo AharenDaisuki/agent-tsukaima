@@ -2,8 +2,10 @@ import { AbsoluteFill, Html5Audio, interpolate, Sequence, Series, staticFile, us
 import type { Asset, RenderProps, Scene } from "./contracts.gen";
 import { resolveTemplate, resolveTransition } from "./registry";
 import { registry } from "./registry.gen";
-import { CANVAS, SceneContext, ThemeContext, useTheme } from "./sdk";
+import { CANVAS, MS_PER_SEC, SceneContext, ThemeContext, useTheme } from "./sdk";
 import { sceneFrames } from "./timeline";
+
+const TRANSITION_MAX_SCENE_DIVISOR = 3;
 
 function captionAt(scene: Scene, nowMs: number): string {
   if (scene.subtitles.length > 0) {
@@ -26,7 +28,10 @@ const SceneFrame: React.FC<{ topicId: string; scene: Scene; assets: Record<strin
   const transition = resolveTransition(registry, topicId, scene.transition);
 
   // Transitions play inside the scene so that the total length stays fixed.
-  const span = Math.min(Math.round((theme.transition_ms / 1000) * fps), Math.floor(frames / 3));
+  const span = Math.min(
+    Math.round((theme.transition_ms / MS_PER_SEC) * fps),
+    Math.floor(frames / TRANSITION_MAX_SCENE_DIVISOR),
+  );
   const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
   const style =
     span > 0
@@ -36,8 +41,8 @@ const SceneFrame: React.FC<{ topicId: string; scene: Scene; assets: Record<strin
         })
       : {};
   const { narration } = theme;
-  const caption = captionAt(scene, (frame / fps) * 1000);
-  const audioFrom = Math.round((scene.audio_offset_ms / 1000) * fps);
+  const caption = captionAt(scene, (frame / fps) * MS_PER_SEC);
+  const audioFrom = Math.round((scene.audio_offset_ms / MS_PER_SEC) * fps);
 
   return (
     <AbsoluteFill>

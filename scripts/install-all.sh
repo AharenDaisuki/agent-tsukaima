@@ -16,6 +16,7 @@ STEPS=(
   python/jsonschema
   python/edge-tts
   python/python-dotenv
+  python/mcp
   python/pytest
   python/ruff
   python/tsukaima

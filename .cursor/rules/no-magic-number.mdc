@@ -1,0 +1,34 @@
+---
+description: Do not hardcode magic numbers that hide policy, units, or protocol meaning
+alwaysApply: true
+---
+
+# No magic numbers
+
+Do not hardcode unexplained numeric literals in code. A number is a magic number when a reader cannot tell what policy, unit, or protocol value it represents.
+
+- Put retry counts, timeouts, wait intervals, rate limits, chunk sizes, and similar policy values in named constants. Include the unit in the name, such as `_SEC`, `_MS`, or `_BYTES`.
+- Keep related constants together near the top of the module or file.
+- Prefer standard names for protocol values, such as `http.HTTPStatus.OK` or `HTTPStatus.NOT_FOUND`.
+- Loop indexes, empty checks, and other obvious `0` / `1` values may stay inline.
+- When changing a policy value, edit the constant. Do not scatter the same literal across call sites.
+
+```python
+# BAD
+for _ in range(3):
+    urllib.request.urlopen(request, timeout=60)
+    time.sleep(0.5)
+delay = 0.5 if bucket == "slow" else 0.1
+
+# GOOD
+FETCH_ATTEMPTS = 3
+FETCH_TIMEOUT_SEC = 60
+FETCH_RETRY_WAIT_SEC = 0.5
+SLOW_INTERVAL_SEC = 0.5  # Scryfall named/search: 2 requests/second
+API_INTERVAL_SEC = 0.1   # other Scryfall API endpoints: 10 requests/second
+
+for _ in range(FETCH_ATTEMPTS):
+    urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SEC)
+    time.sleep(FETCH_RETRY_WAIT_SEC)
+delay = SLOW_INTERVAL_SEC if bucket == "slow" else API_INTERVAL_SEC
+```

@@ -8,12 +8,14 @@ export type Registry = {
   topics: Record<string, { templates: Templates; transitions: Transitions }>;
 };
 
+const SLIDE_OFFSET_PX = 120;
+
 export const builtinTransitions: Transitions = {
   cut: () => ({}),
   fade: ({ enter, exit }) => ({ opacity: Math.min(enter, exit) }),
   slide: ({ enter, exit }) => ({
     opacity: Math.min(enter, exit),
-    transform: `translateX(${(1 - enter) * 120}px)`,
+    transform: `translateX(${(1 - enter) * SLIDE_OFFSET_PX}px)`,
   }),
 };
 

@@ -14,6 +14,7 @@ from typing import Annotated, Literal
 from pydantic import Field, JsonValue, StringConstraints, TypeAdapter, ValidationError
 
 from tsukaima.base import (
+    HASH_PREFIX_CHARS,
     SCHEMA_VERSION,
     Contract,
     ContractError,
@@ -30,9 +31,17 @@ from tsukaima.usage import AssetStats, Clock, EntityStats, Usage, UsageLog, utc_
 MANIFEST = "asset.json"
 ALIASES = "_aliases"
 USAGE_FILE = "usage.sqlite3"
+SLUG_MAX_CHARS = 48
+DIR_MODE = 0o755
+FILE_MODE = 0o644
+DEFAULT_MAX_IDLE_DAYS = 90
+DEFAULT_FREQUENT_USES = 5
+DEFAULT_FREQUENT_IDLE_DAYS = 365
+MAX_EXTENSION_CHARS = 8
+_EXTENSION = rf"\.[a-z0-9]{{1,{MAX_EXTENSION_CHARS}}}"
 
 _SLUG = TypeAdapter(Slug)
-_FileName = Annotated[str, StringConstraints(pattern=r"^media(\.[a-z0-9]{1,8})?$")]
+_FileName = Annotated[str, StringConstraints(pattern=rf"^media({_EXTENSION})?$")]
 
 
 class _Description(Contract):
@@ -48,7 +57,7 @@ class FetchedAsset(_Description):
     """What a fetch function returns. `extension` includes the dot, such as `.png`."""
 
     content: bytes = Field(min_length=1)
-    extension: Annotated[str, StringConstraints(pattern=r"^(\.[a-z0-9]{1,8})?$")] = ""
+    extension: Annotated[str, StringConstraints(pattern=rf"^({_EXTENSION})?$")] = ""
 
 
 class AssetRecord(VersionedContract, _Description):
@@ -70,8 +79,10 @@ class _Alias(VersionedContract):
 def _entry_name(value: str) -> str:
     if not value:
         raise ContractError("asset keys and aliases must not be empty")
-    slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")[:48].rstrip("-") or "asset"
-    return f"{slug}-{hashlib.sha256(value.encode()).hexdigest()[:16]}"
+    slug = (
+        re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")[:SLUG_MAX_CHARS].rstrip("-") or "asset"
+    )
+    return f"{slug}-{hashlib.sha256(value.encode()).hexdigest()[:HASH_PREFIX_CHARS]}"
 
 
 @dataclass(frozen=True)
@@ -101,9 +112,9 @@ class StoredAsset:
 class CachePolicy(Contract):
     """How long unused shared assets stay on disk."""
 
-    max_idle_days: int = Field(default=90, ge=0)
-    frequent_uses: int = Field(default=5, gt=0)
-    frequent_idle_days: int = Field(default=365, ge=0)
+    max_idle_days: int = Field(default=DEFAULT_MAX_IDLE_DAYS, ge=0)
+    frequent_uses: int = Field(default=DEFAULT_FREQUENT_USES, gt=0)
+    frequent_idle_days: int = Field(default=DEFAULT_FREQUENT_IDLE_DAYS, ge=0)
     max_bytes: int | None = Field(default=None, ge=0)
 
     def idle_limit(self, uses: int) -> timedelta:
@@ -175,7 +186,7 @@ class AssetStore:
         try:
             (work / record.file).write_bytes(fetched.content)
             (work / MANIFEST).write_text(record.model_dump_json(indent=2) + "\n", "utf-8")
-            work.chmod(0o755)
+            work.chmod(DIR_MODE)
             if target.exists() and self._read(target) is None:
                 self._discard(target)
             try:
@@ -251,7 +262,7 @@ class AssetStore:
         handle, name = tempfile.mkstemp(prefix=".tmp-", dir=path.parent)
         with os.fdopen(handle, "w", encoding="utf-8") as out:
             out.write(entry.model_dump_json(indent=2) + "\n")
-        os.chmod(name, 0o644)
+        os.chmod(name, FILE_MODE)
         os.replace(name, path)
 
     def lookup(

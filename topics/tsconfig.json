@@ -1,0 +1,5 @@
+{
+  "$schema": "../schemas/tsconfig.json",
+  "extends": "../packages/render/tsconfig.json",
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

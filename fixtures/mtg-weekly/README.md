@@ -12,7 +12,7 @@ uv run tsukaima render --fixture fixtures/mtg-weekly/episodes/sample/timeline.js
 
 The media is not part of this repository. Keep it in a directory beside your checkout and link it in as shown above.
 
-`prepare.py` downloads the two sample card images through `AssetStore` and writes `episodes/sample/test-tone.m4a` with FFmpeg. Each image must sit at the `path` given in `timeline.json`. `uv run pytest` checks only the contracts. Pruning may remove images from `shared/`, so restore any missing image before rendering.
+`prepare.py` starts the topic's Scryfall MCP server, looks up the two sample cards by name, caches each full-card `png`, and writes `episodes/sample/test-tone.m4a` with FFmpeg. Each image must sit at the `path` given in `timeline.json`. A second run of the same card and format hits the cache and does not download again. `uv run pytest` checks only the contracts. Pruning may remove images from `shared/`, so restore any missing image before rendering.
 
 To hear real narration instead of the test tone:
 

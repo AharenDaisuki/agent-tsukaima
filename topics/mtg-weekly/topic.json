@@ -29,6 +29,21 @@
     }
   },
   "prompts": {},
+  "mcp_servers": {
+    "scryfall": {
+      "server": "scryfall-mcp",
+      "config": { "topic_id": "mtg-weekly" }
+    }
+  },
+  "sources": {
+    "assets": {
+      "cards": {
+        "entry": "sources.scryfall:ScryfallAssets",
+        "config": { "topic_id": "mtg-weekly", "mcp": "scryfall" },
+        "kinds": ["CARD"]
+      }
+    }
+  },
   "speech": {
     "default_speaker": "host",
     "lexicon": "lexicon.json",

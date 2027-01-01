@@ -7,10 +7,11 @@ from tsukaima.tts.base import SpeechRequest, SpeechResult, TTSCapabilities
 
 # Edge reports offsets in 100-nanosecond units.
 _TICKS_PER_MS = 10_000
+_RATE_PERCENT_SCALE = 100
 
 
 def _rate(value: float) -> str:
-    percent = round((value - 1.0) * 100)
+    percent = round((value - 1.0) * _RATE_PERCENT_SCALE)
     return f"{percent:+d}%"
 
 

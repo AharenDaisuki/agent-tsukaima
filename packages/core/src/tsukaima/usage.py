@@ -12,6 +12,7 @@ from tsukaima.base import Contract
 from tsukaima.markers import EntityRef
 
 Clock = Callable[[], datetime]
+SQLITE_TIMEOUT_SEC = 30
 
 
 def utc_now() -> datetime:
@@ -112,7 +113,7 @@ class UsageLog:
             self.path.parent.mkdir(parents=True, exist_ok=True)
         elif not self.path.exists():
             target = ":memory:"  # Reading must not create the file.
-        with closing(sqlite3.connect(target, timeout=30)) as db, db:
+        with closing(sqlite3.connect(target, timeout=SQLITE_TIMEOUT_SEC)) as db, db:
             db.row_factory = sqlite3.Row
             db.executescript(_SCHEMA)
             yield db

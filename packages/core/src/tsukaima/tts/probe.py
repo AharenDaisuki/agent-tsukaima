@@ -5,6 +5,7 @@ import subprocess
 from pathlib import Path
 
 from tsukaima.base import ContractError
+from tsukaima.timeline import MS_PER_SEC
 
 
 def probe_duration_ms(path: Path) -> int:
@@ -32,4 +33,4 @@ def probe_duration_ms(path: Path) -> int:
     seconds = float(result.stdout.strip())
     if seconds <= 0:
         raise ContractError(f"audio duration must be positive: {path}")
-    return max(1, round(seconds * 1000))
+    return max(1, round(seconds * MS_PER_SEC))

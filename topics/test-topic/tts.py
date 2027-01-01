@@ -9,8 +9,15 @@ import tempfile
 import wave
 from pathlib import Path
 
-from tsukaima.timeline import Word
+from tsukaima.timeline import MS_PER_SEC, Word
 from tsukaima.tts.base import SpeechRequest, SpeechResult, TTSCapabilities
+
+MIN_DURATION_MS = 400
+MS_PER_CHAR = 80
+SAMPLE_RATE_HZ = 16000
+SAMPLE_WIDTH_BYTES = 2
+TONE_AMPLITUDE = 6000
+TONE_HZ = 440
 
 
 class FakeBackend:
@@ -41,7 +48,7 @@ class FakeBackend:
         type(self).synthesize_calls += 1
         self.last_request = request
         tokens = request.text.split() or ["."]
-        duration_ms = max(400, 80 * max(len(request.text), 1))
+        duration_ms = max(MIN_DURATION_MS, MS_PER_CHAR * max(len(request.text), 1))
         audio = _audio(duration_ms, self.media_type)
         words = None
         if self.with_words:
@@ -64,15 +71,17 @@ def _audio(duration_ms: int, media_type: str) -> bytes:
 
 
 def _tone(duration_ms: int) -> bytes:
-    rate = 16000
-    frames = max(1, int(rate * duration_ms / 1000))
+    frames = max(1, int(SAMPLE_RATE_HZ * duration_ms / MS_PER_SEC))
     buffer = io.BytesIO()
     with wave.open(buffer, "wb") as out:
         out.setnchannels(1)
-        out.setsampwidth(2)
-        out.setframerate(rate)
+        out.setsampwidth(SAMPLE_WIDTH_BYTES)
+        out.setframerate(SAMPLE_RATE_HZ)
         samples = (
-            struct.pack("<h", int(6000 * math.sin(2 * math.pi * 440 * i / rate)))
+            struct.pack(
+                "<h",
+                int(TONE_AMPLITUDE * math.sin(2 * math.pi * TONE_HZ * i / SAMPLE_RATE_HZ)),
+            )
             for i in range(frames)
         )
         out.writeframes(b"".join(samples))
