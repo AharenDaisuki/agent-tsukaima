@@ -149,11 +149,18 @@ def client(assets_home):
     return api
 
 
-def test_exact_match_then_prints(client):
+def test_exact_match_returns_default_printing(client):
     found = client.resolve_card("Snakeskin Veil")
-    assert [item["scryfall_id"] for item in found] == [SNAKE_ID, OTHER_ID]
+    assert [item["scryfall_id"] for item in found] == [SNAKE_ID]
     assert found[0]["artist"] == "Monztre"
     assert "png" in found[0]["image_kinds"]
+    assert not any("/cards/search?" in url for url in client.fetch_log.calls)
+
+
+def test_all_prints_lists_every_printing(client):
+    found = client.resolve_card("Snakeskin Veil", all_prints=True)
+    assert [item["scryfall_id"] for item in found] == [SNAKE_ID, OTHER_ID]
+    assert any("/cards/search?" in url for url in client.fetch_log.calls)
 
 
 def test_fuzzy_match_when_exact_misses(client):
@@ -274,7 +281,9 @@ class FakeMcp:
     def call_tool(self, name, arguments=None):
         arguments = arguments or {}
         if name == "resolve_card":
-            return self.api.resolve_card(arguments["name"])
+            return self.api.resolve_card(
+                arguments["name"], all_prints=arguments.get("all_prints", False)
+            )
         if name == "cache_art":
             return self.api.cache_art(arguments["scryfall_id"], arguments.get("kind", "png"))
         raise AssertionError(name)
@@ -290,8 +299,11 @@ def test_resolve_assets_finds_snakeskin_veil(client, assets_home, monkeypatch):
     snake = next(entity for entity in analysis.entities if entity.name == "Snakeskin Veil")
     resolved = resolve_assets(topic, [snake])
     paths = [item.path for item in resolved[0].candidates]
+    assert len(resolved[0].candidates) == 1
     assert paths and all(path.is_file() for path in paths)
     assert resolved[0].candidates[0].metadata["image_kind"] == "png"
+    downloads = [url for url in client.fetch_log.calls if url.endswith(".png")]
+    assert len(downloads) == 1
 
 
 LIVE = pytest.mark.skipif(

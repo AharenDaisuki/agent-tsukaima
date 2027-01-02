@@ -13,6 +13,7 @@ from typing import Annotated
 import typer
 
 from tsukaima import __version__
+from tsukaima.agents.pipeline import plan_episode, plan_fixture_dir
 from tsukaima.assets import DEFAULT_MAX_IDLE_DAYS, CachePolicy, open_store
 from tsukaima.env import load_env
 from tsukaima.mcp_cli import call_tool, list_declared, list_tools, parse_tool_args
@@ -77,6 +78,34 @@ def run(
         err=True,
     )
     raise typer.Exit(code=1)
+
+
+@app.command()
+def plan(
+    topic: TopicOption,
+    week: Annotated[str, typer.Option("--week", help="ISO week, for example 2027-W01.")],
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", help="Output directory. Defaults to outputs/<topic>/<week>/."),
+    ] = None,
+    snapshot: Annotated[
+        Path | None,
+        typer.Option("--from-snapshot", help="Reuse a local snapshot instead of fetching data."),
+    ] = None,
+    topics_dir: TopicsOption = None,
+    assets_dir: AssetsOption = None,
+) -> None:
+    """Plan analysis, script, and Timeline for one episode."""
+    with _reported():
+        target = plan_episode(
+            topic,
+            week,
+            out or plan_fixture_dir(topic, week),
+            snapshot_path=snapshot,
+            topics_dir=topics_dir,
+            assets_dir=assets_dir,
+        )
+    typer.echo(f"Wrote {target}")
 
 
 @app.command()

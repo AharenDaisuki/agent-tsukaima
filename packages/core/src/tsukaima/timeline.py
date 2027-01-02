@@ -120,11 +120,6 @@ class Scene(Contract):
     duration_frames: PositiveInt | None = None
 
     @model_validator(mode="after")
-    def _unique_roles(self) -> Self:
-        ensure_unique([v.role for v in self.visuals if v.role], "visual role")
-        return self
-
-    @model_validator(mode="after")
     def _cues_and_timing(self) -> Self:
         length = len(self.narration)
         previous = -1

@@ -34,6 +34,7 @@ class Analysis(VersionedContract):
     @model_validator(mode="after")
     def _unique_entities(self) -> Self:
         ensure_unique([e.id for e in self.entities], "entity id")
+        ensure_unique([(e.kind, e.name) for e in self.entities], "entity name")
         return self
 
     def validate_for(self, topic: Topic) -> list[Segment]:
@@ -45,7 +46,12 @@ class Analysis(VersionedContract):
                 f"analysis language is {self.language!r}, expected {topic.language!r}"
             )
         active = topic.episode.active_segments(self.fields)
-        errors = json_schema_errors(topic.analysis_schema, self.fields)
+        errors = json_schema_errors(
+            topic.analysis_schema,
+            self.fields,
+            base_path=topic.directory / "analysis.schema.json",
+            root=topic.directory,
+        )
         if errors:
             raise ContractError(
                 f"analysis fields do not match the topic schema: {'; '.join(errors)}"

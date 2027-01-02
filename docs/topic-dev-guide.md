@@ -57,15 +57,16 @@ topics/my-topic/
       "order": 1,
       "summary": "This week's ranking.",
       "analysis_fields": ["ranking"],
-      "templates": ["ranking_list"]
+      "templates": ["ranking_list"],
+      "required_templates": ["ranking_list"]
     }
   ]
 }
 ```
 
-A required segment must have all its `analysis_fields` in every analysis. An optional segment (`"required": false`) can be left out entirely. Once one of its own fields is present, the rest are required and the segment is expected to have a scene.
+A required segment must have all its `analysis_fields` in every analysis. An optional segment (`"required": false`) can be left out entirely. Once one of its own fields is present, the rest are required and the segment is expected to have a scene. `templates` lists the templates a scene may use. `required_templates` is optional; when it is set, every listed template must appear in that segment's scenes.
 
-`analysis.schema.json` is a JSON Schema (draft 2020-12) for those fields, with a top-level `properties` object. Use constraints such as `"minItems": 1` when a field must not be empty.
+`analysis.schema.json` is a JSON Schema (draft 2020-12) for those fields, with a top-level `properties` object. Use constraints such as `"minItems": 1` when a field must not be empty. Give every string that can appear on screen a `maxLength`. Shared limits can live in `$defs` and be reused with local `$ref` values such as `"$ref": "#/$defs/screen_summary"`.
 
 `analysis.json` is the structured weekly summary:
 
@@ -91,7 +92,7 @@ A required segment must have all its `analysis_fields` in every analysis. An opt
 }
 ```
 
-Each prompt has `system` and `examples`. Empty values are allowed.
+Each prompt has `system` and `examples`. Empty values are allowed. `tsukaima plan` first collects a weekly snapshot, or reuses `--from-snapshot`. The Analyst reads only that snapshot. After the Analyst draft passes schema checks, the planner verifies that entity ids and `(kind, name)` pairs are unique, that bindings can resolve every visual entity, and that required assets exist. Only then does it send the remaining prompts to the Scriptwriter and Director. A topic may keep `memory/episodes.jsonl`; if the file is missing, the Scriptwriter skips last-episode memory.
 
 Optional `speech` configuration selects voices. Without it, Tsukaima uses a default Edge voice for the topic language. The default backend is `edge`.
 
@@ -148,7 +149,9 @@ Create `templates/<template-id>/` inside the topic. The directory name is the te
 }
 ```
 
-Add `"role": "left"` to an entry to match the visual with that role, and `"optional": true` to allow it to be absent. Data is checked before rendering starts.
+Add `"role": "left"` to an entry to match the visual with that role, and `"optional": true` to allow it to be absent. A slot with `"repeat": true` can take several visuals with the same role; set `min_count` and `max_count` to bound that list. `"actions"` lists the cue actions the template accepts, such as `"highlight"`. Data is checked before rendering starts.
+
+If a binding copies an analysis string onto the screen unchanged, the template `maxLength` must accept every value the analysis schema allows. A template `data_schema` may point at the topic analysis schema with a relative `$ref`, for example `"$ref": "../../analysis.schema.json#/$defs/screen_summary"`. Those references must stay inside the topic directory.
 
 `index.tsx` default-exports a React component:
 
@@ -167,7 +170,7 @@ export default function RankingList({ scene }: TemplateProps) {
 ```
 
 - Lay out components on a 1920×1080 canvas, minus the narration area. Other output sizes are scaled to fit.
-- Import helpers from `@tsukaima/sdk`, such as `getRole`, `getAsset`, `assetUrl`, `useEntrance`, `useCue`, and `useActiveCue`. See [`sdk.ts`](../packages/render/src/sdk.ts).
+- Import helpers from `@tsukaima/sdk`, such as `getRole`, `getRoles`, `findRoles`, `getAsset`, `assetUrl`, `useEntrance`, `useCue`, and `useActiveCue`. See [`sdk.ts`](../packages/render/src/sdk.ts).
 - A directory without `index.tsx` declares a template that is planned but cannot be rendered yet.
 - Reusing the id of a built-in template (`title` or `closing`) replaces it for your topic.
 - Put shared code in files or directories that start with `_`.
@@ -217,7 +220,7 @@ Include `required` inside `if`. Without it the condition also holds when the pro
 }
 ```
 
-The built-in transitions are `cut`, `fade`, and `slide`. To add your own, list their names in `"transitions"` in `topic.json` and export them from `templates/_transitions.ts`:
+The default theme includes a title font, type scale, spacing, radii, and motion values. An existing `theme.json` can omit those keys. The built-in transitions are `cut`, `fade`, and `slide`. To add your own, list their names in `"transitions"` in `topic.json` and export them from `templates/_transitions.ts`:
 
 ```ts
 import type { Transitions } from "@tsukaima/sdk";
@@ -452,7 +455,7 @@ To synthesize narration for a new topic:
 2. Run `uv run tsukaima speak --fixture fixtures/my-topic/episodes/sample/timeline.json`.
 3. Render `outputs/my-topic/sample/06-timeline.aligned.json`.
 
-`uv run pytest` validates every topic in `topics/` and every `fixtures/*/episodes/*/timeline.json`. When a fixture has an `analysis.json` beside it, the test also runs the topic's bindings and checks. The tests neither look for your media files nor render your templates, so use `tsukaima preview` or `tsukaima render` to see the result.
+`uv run pytest` validates every topic in `topics/` and every `fixtures/*/episodes/*/timeline.json`. When a fixture has an `analysis.json` beside it, the test also runs the topic's bindings and checks. It also expands every analysis string that declares `maxLength` to that limit and runs the bindings again, so a template cannot silently accept a shorter string than the analysis schema. The tests neither look for your media files nor render your templates, so use `tsukaima preview` or `tsukaima render` to see the result.
 
 ## Keep topics outside the repository
 

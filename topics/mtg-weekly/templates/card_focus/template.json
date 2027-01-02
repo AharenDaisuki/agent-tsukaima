@@ -1,26 +1,24 @@
 {
   "schema_version": 1,
   "description": "One full card image with supporting stats.",
+  "actions": ["highlight"],
   "visuals": [
     {
       "kind": "image",
       "data_schema": {
         "type": "object",
         "properties": {
-          "heading": {
-            "type": "string"
-          },
-          "archetype": {
-            "type": "string"
-          },
-          "play_rate_pct": {
-            "type": "number"
-          },
-          "delta_pct": {
-            "type": "number"
-          },
-          "summary": {
-            "type": "string"
+          "id": { "type": "string" },
+          "heading": { "type": "string", "maxLength": 40 },
+          "archetype": { "$ref": "../../analysis.schema.json#/$defs/archetype_name" },
+          "play_rate_pct": { "type": "number" },
+          "delta_pct": { "type": "number" },
+          "summary": { "$ref": "../../analysis.schema.json#/$defs/screen_summary" },
+          "keywords": {
+            "type": "array",
+            "items": { "$ref": "../../analysis.schema.json#/$defs/keyword" },
+            "minItems": 2,
+            "maxItems": 3
           }
         },
         "additionalProperties": false

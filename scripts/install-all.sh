@@ -17,6 +17,8 @@ STEPS=(
   python/edge-tts
   python/python-dotenv
   python/mcp
+  python/langgraph
+  python/openai
   python/pytest
   python/ruff
   python/tsukaima
@@ -24,6 +26,7 @@ STEPS=(
   node/react-dom
   node/remotion
   node/remotion-cli
+  node/remotion-google-fonts
   node/typescript
   node/types-react
   node/types-react-dom

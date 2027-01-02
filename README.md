@@ -36,7 +36,7 @@ Then create your local environment file:
 cp .env.example .env
 ```
 
-Fill in `.env` when a later phase starts calling a model API.
+Copy `.env.example` to `.env` before filling in keys. `.env` is gitignored; `.env.example` stays in the repository with empty `OPENAI_*` placeholders. `tsukaima plan` reads `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `OPENAI_MODEL` from the environment, and existing environment variables take priority over `.env`.
 
 ## Commands
 
@@ -46,6 +46,7 @@ uv run tsukaima --version
 uv run tsukaima render --fixture fixtures/test-topic/episodes/one/timeline.json
 uv run tsukaima preview --fixture fixtures/test-topic/episodes/one/timeline.json
 uv run tsukaima speak --fixture fixtures/mtg-weekly/episodes/sample/timeline.json
+uv run tsukaima plan --topic mtg-weekly --week 2027-W01 --from-snapshot fixtures/mtg-weekly/episodes/sample/snapshot.json
 uv run tsukaima assets stats --topic <topic>
 uv run tsukaima assets prune --topic <topic> --dry-run
 uv run tsukaima mcp list --topic my-topic
@@ -59,11 +60,11 @@ pnpm typecheck
 
 `tsukaima render` validates a Timeline JSON file and renders it offline to `outputs/<topic>/<episode>.mp4`. Pass `--out <file>.mp4` to choose another location. `tsukaima preview` opens the same file in Remotion Studio. `tsukaima speak` synthesizes narration with the backend named by `TSUKAIMA_TTS_BACKEND` (default `edge`) and writes `outputs/<topic>/<episode>/06-timeline.aligned.json`. `speak` writes audio under the topic's asset directory, so that directory must sit outside the repository. `tsukaima mcp` lists the servers declared by a topic and can start one of them to list or call tools. Fetching data or caching media through MCP stays separate from rendering.
 
-Available now: `render`, `preview`, `speak`, `assets`, `mcp`, the stdio MCP client, Scryfall card lookup with local image cache, and weekly online-event statistics. The Scryfall MCP exposes `resolve_card`, structured `search_cards`, `get_card`, and `cache_art`. Agents pass search fields such as name, set, artist, colors, and type; they do not write Scryfall query syntax. The mtg-meta MCP reads Videre Project and mtg-meta-analyzer data for a chosen format, keeps Videre Challenge, League, Qualifier, Showcase, and Championship events, caches analyzer paper-event JSON, and returns the six weekly segment payloads from online events. Not wired into a single pipeline yet: `tsukaima run` is still a placeholder, and Agent orchestration comes in a later phase.
+Available now: `render`, `preview`, `speak`, `plan`, `assets`, `mcp`, the stdio MCP client, Scryfall card lookup with local image cache, and weekly online-event statistics. The Scryfall MCP exposes `resolve_card`, structured `search_cards`, `get_card`, and `cache_art`. Agents pass search fields such as name, set, artist, colors, and type; they do not write Scryfall query syntax. The mtg-meta MCP reads Videre Project and mtg-meta-analyzer data for a chosen format, keeps Videre Challenge, League, Qualifier, Showcase, and Championship events, caches analyzer paper-event JSON, and returns the six weekly segment payloads from online events. `tsukaima plan` collects a weekly snapshot unless `--from-snapshot` is given, then runs Analyst, Scriptwriter, and Director against that snapshot and writes `01-meta-snapshot.json`, `02-analysis.json`, `03-script.md`, and `04-timeline.json`. `tsukaima run` is still a placeholder; TTS, rendering, and static QC stay in a later phase.
 
 `test-topic` ships with its media, so it renders in a fresh clone. See its [fixture notes](fixtures/test-topic/README.md). Media for real topics is kept outside the repository. After a fresh clone, follow the [MTGWeekly fixture notes](fixtures/mtg-weekly/README.md) to prepare media and render the sample.
 
-Set `TSUKAIMA_RENDER_TEST=1` when running pytest to include a real render.
+Set `TSUKAIMA_RENDER_TEST=1` when running pytest to include a real render. Set `TSUKAIMA_LLM_TEST=1` to run the live planning check against a local snapshot.
 
 ## Adding a topic
 

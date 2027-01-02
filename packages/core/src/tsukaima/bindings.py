@@ -2,9 +2,9 @@
 
 import copy
 from dataclasses import dataclass
-from typing import Any, Self
+from typing import Any
 
-from pydantic import Field, JsonValue, TypeAdapter, model_validator
+from pydantic import Field, JsonValue, TypeAdapter
 
 from tsukaima.analysis import Analysis, Entity
 from tsukaima.base import Contract, ContractError, Slug, ensure_unique
@@ -52,11 +52,6 @@ class VisualCandidate(Contract):
 
     id: Slug
     visuals: list[DraftVisual] = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def _unique_roles(self) -> Self:
-        ensure_unique([v.role for v in self.visuals if v.role], "visual role")
-        return self
 
 
 class BoundCandidate(VisualCandidate):

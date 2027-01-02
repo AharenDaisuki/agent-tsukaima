@@ -1,3 +1,5 @@
+import { loadFont as loadBodyFont } from "@remotion/google-fonts/SourceSans3";
+import { loadFont as loadTitleFont } from "@remotion/google-fonts/SourceSerif4";
 import { AbsoluteFill, Html5Audio, interpolate, Sequence, Series, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Asset, RenderProps, Scene } from "./contracts.gen";
 import { resolveTemplate, resolveTransition } from "./registry";
@@ -6,6 +8,12 @@ import { CANVAS, MS_PER_SEC, SceneContext, ThemeContext, useTheme } from "./sdk"
 import { sceneFrames } from "./timeline";
 
 const TRANSITION_MAX_SCENE_DIVISOR = 3;
+const BODY_FONT_WEIGHTS: Array<"400" | "600" | "700"> = ["400", "600", "700"];
+const TITLE_FONT_WEIGHTS: Array<"600" | "700"> = ["600", "700"];
+const FONT_SUBSETS: Array<"latin"> = ["latin"];
+
+loadBodyFont("normal", { weights: [...BODY_FONT_WEIGHTS], subsets: [...FONT_SUBSETS] });
+loadTitleFont("normal", { weights: [...TITLE_FONT_WEIGHTS], subsets: [...FONT_SUBSETS] });
 
 function captionAt(scene: Scene, nowMs: number): string {
   if (scene.subtitles.length > 0) {

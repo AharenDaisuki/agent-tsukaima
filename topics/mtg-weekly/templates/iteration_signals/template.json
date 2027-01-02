@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "description": "Winrate Splitter and Card Impact signals for one archetype.",
+  "actions": ["highlight"],
+  "visuals": [
+    {
+      "kind": "chart",
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "summary": { "$ref": "../../analysis.schema.json#/$defs/iteration_summary" },
+          "insufficient": { "type": "boolean" },
+          "note": { "$ref": "../../analysis.schema.json#/$defs/iteration_note" },
+          "splitter": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "card": { "$ref": "../../analysis.schema.json#/$defs/card_name" },
+                "effect_pct": { "type": "number" },
+                "adjusted_p": { "type": "number" },
+                "level": { "type": "integer" },
+                "best_group": { "type": "string" },
+                "worst_group": { "type": "string" },
+                "total_matches": { "type": "integer" },
+                "min_group_size": { "type": "integer" }
+              },
+              "required": ["card", "effect_pct"],
+              "additionalProperties": true
+            }
+          },
+          "impact": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": { "$ref": "../../analysis.schema.json#/$defs/card_name" },
+                "coefficient": { "type": "number" },
+                "lower": { "type": "number" },
+                "upper": { "type": "number" },
+                "impact_score": { "type": "number" }
+              },
+              "required": ["name", "impact_score"],
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": ["summary", "splitter", "impact"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

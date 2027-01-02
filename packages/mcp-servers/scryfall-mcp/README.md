@@ -4,7 +4,7 @@ stdio server for looking up Magic cards and caching their images. Agents call st
 
 ## Tools
 
-- `resolve_card(name)` finds printings of a source-language card name.
+- `resolve_card(name, all_prints=false)` returns the default printing of a source-language card name. Set `all_prints` to list every printing.
 - `search_cards(...)` searches with structured fields and returns one page of candidates.
 - `get_card(scryfall_id)` returns one candidate.
 - `cache_art(scryfall_id, kind="png")` downloads or reuses a cached image and returns a local path.

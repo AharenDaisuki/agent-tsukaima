@@ -21,7 +21,9 @@ uv run tsukaima speak --fixture fixtures/mtg-weekly/episodes/sample/timeline.jso
 uv run tsukaima render --fixture outputs/mtg-weekly/sample/06-timeline.aligned.json
 ```
 
-The numbers in `analysis.json` are made up for testing. They do not describe real tournament results. Live weekly statistics come from Videre and mtg-meta-analyzer and are cached outside the repository; fixtures stay the sample path. The 40-second sample covers only the Meta Share and Silver Bullet segments. `episodes/spoken/` lengthens one narration so alignment can be checked.
+The numbers in `analysis.json` are made up for testing. They do not describe real tournament results. `deck_iteration` now stores Winrate Splitter and Card Impact signals, not added/removed card lists. Live weekly statistics come from Videre and mtg-meta-analyzer and are cached outside the repository; fixtures stay the sample path. The 40-second sample covers only the Meta Share and Silver Bullet segments. `episodes/spoken/` lengthens one narration so alignment can be checked.
+
+`tsukaima plan --topic mtg-weekly --week 2027-W01 --from-snapshot <snapshot.json>` writes analysis, script, and Timeline under `outputs/mtg-weekly/<week>/`.
 
 ## Card images
 

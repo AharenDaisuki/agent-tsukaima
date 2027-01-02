@@ -16,7 +16,7 @@ TOPIC_DIR = Path(__file__).resolve().parents[1]
 
 
 class ScryfallAssets:
-    """`VisualAssetSource` that caches the default full-card image for each printing."""
+    """`VisualAssetSource` that caches the default full-card image for each card."""
 
     def __init__(
         self,
@@ -43,23 +43,24 @@ class ScryfallAssets:
     def resolve(self, entity_ref: EntityRef) -> list[VisualAsset]:
         if entity_ref.kind != "CARD":
             return []
-        found = []
         client = self._scryfall()
-        for candidate in client.call_tool("resolve_card", {"name": entity_ref.name}):
-            cached = client.call_tool(
-                "cache_art", {"scryfall_id": candidate["scryfall_id"], "kind": self.kind}
+        candidates = client.call_tool("resolve_card", {"name": entity_ref.name})
+        if not candidates:
+            return []
+        candidate = candidates[0]
+        cached = client.call_tool(
+            "cache_art", {"scryfall_id": candidate["scryfall_id"], "kind": self.kind}
+        )
+        return [
+            VisualAsset(
+                asset_id=f"{candidate['scryfall_id']}-{self.kind}",
+                entity=entity_ref,
+                path=Path(cached["path"]),
+                media_type=cached["media_type"],
+                label=candidate.get("set"),
+                source_url=cached["source_url"],
+                credit=cached["credit"],
+                license=cached["license"] or LICENSE,
+                metadata=cached["metadata"],
             )
-            found.append(
-                VisualAsset(
-                    asset_id=f"{candidate['scryfall_id']}-{self.kind}",
-                    entity=entity_ref,
-                    path=Path(cached["path"]),
-                    media_type=cached["media_type"],
-                    label=candidate.get("set"),
-                    source_url=cached["source_url"],
-                    credit=cached["credit"],
-                    license=cached["license"] or LICENSE,
-                    metadata=cached["metadata"],
-                )
-            )
-        return found
+        ]

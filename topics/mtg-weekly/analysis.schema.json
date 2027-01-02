@@ -1,7 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MTGWeekly analysis fields",
-  "description": "Percentages use a 0-100 scale. Deltas are changes in percentage points from the previous week.",
+  "description": "Percentages use a 0-100 scale. Deltas are changes in percentage points from the previous week. Deck iteration uses Winrate Splitter and Card Impact from online events.",
+  "$defs": {
+    "archetype_name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "card_name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "event_name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "screen_summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "iteration_summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "iteration_note": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "keyword": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "finish": { "type": "string", "minLength": 1, "maxLength": 40 }
+  },
   "type": "object",
   "properties": {
     "top8_decks": {
@@ -9,25 +19,11 @@
       "items": {
         "type": "object",
         "properties": {
-          "rank": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 8
-          },
-          "archetype": {
-            "type": "string",
-            "minLength": 1
-          },
-          "event": {
-            "type": "string",
-            "minLength": 1
-          }
+          "rank": { "type": "integer", "minimum": 1, "maximum": 8 },
+          "archetype": { "$ref": "#/$defs/archetype_name" },
+          "event": { "$ref": "#/$defs/event_name" }
         },
-        "required": [
-          "rank",
-          "archetype",
-          "event"
-        ],
+        "required": ["rank", "archetype", "event"],
         "additionalProperties": false
       },
       "maxItems": 8,
@@ -38,26 +34,13 @@
       "items": {
         "type": "object",
         "properties": {
-          "archetype": {
-            "type": "string",
-            "minLength": 1
-          },
-          "share_pct": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "delta_pct": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          }
+          "archetype": { "$ref": "#/$defs/archetype_name" },
+          "share_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "delta_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+          "previous_share_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "previous_rank": { "type": "integer", "minimum": 1 }
         },
-        "required": [
-          "archetype",
-          "share_pct",
-          "delta_pct"
-        ],
+        "required": ["archetype", "share_pct", "delta_pct"],
         "additionalProperties": false
       },
       "minItems": 1
@@ -67,53 +50,24 @@
       "items": {
         "type": "object",
         "properties": {
-          "archetype": {
-            "type": "string",
-            "minLength": 1
-          },
-          "win_rate_pct": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "matches": {
-            "type": "integer",
-            "minimum": 0
-          },
+          "archetype": { "$ref": "#/$defs/archetype_name" },
+          "win_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "matches": { "type": "integer", "minimum": 0 },
           "matchups": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "opponent": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "win_rate_pct": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
-                },
-                "matches": {
-                  "type": "integer",
-                  "minimum": 0
-                }
+                "opponent": { "$ref": "#/$defs/archetype_name" },
+                "win_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                "matches": { "type": "integer", "minimum": 0 }
               },
-              "required": [
-                "opponent",
-                "win_rate_pct",
-                "matches"
-              ],
+              "required": ["opponent", "win_rate_pct", "matches"],
               "additionalProperties": false
             }
           }
         },
-        "required": [
-          "archetype",
-          "win_rate_pct",
-          "matches",
-          "matchups"
-        ],
+        "required": ["archetype", "win_rate_pct", "matches", "matchups"],
         "additionalProperties": false
       },
       "minItems": 1
@@ -123,33 +77,61 @@
       "items": {
         "type": "object",
         "properties": {
-          "archetype": {
-            "type": "string",
-            "minLength": 1
-          },
-          "added": {
+          "archetype": { "$ref": "#/$defs/archetype_name" },
+          "summary": { "$ref": "#/$defs/iteration_summary" },
+          "insufficient": { "type": "boolean" },
+          "winrate_splitter": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/card_count"
+              "type": "object",
+              "properties": {
+                "card": { "$ref": "#/$defs/card_name" },
+                "effect_pct": { "type": "number" },
+                "adjusted_p": { "type": "number", "minimum": 0, "maximum": 1 },
+                "level": { "type": "integer", "minimum": 0, "maximum": 3 },
+                "best_group": { "type": "string", "minLength": 1 },
+                "worst_group": { "type": "string", "minLength": 1 },
+                "total_matches": { "type": "integer", "minimum": 0 },
+                "min_group_size": { "type": "integer", "minimum": 0 }
+              },
+              "required": [
+                "card",
+                "effect_pct",
+                "adjusted_p",
+                "level",
+                "best_group",
+                "worst_group",
+                "total_matches",
+                "min_group_size"
+              ],
+              "additionalProperties": false
             }
           },
-          "removed": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/card_count"
-            }
-          },
-          "summary": {
-            "type": "string",
-            "minLength": 1
+          "card_impact": {
+            "type": "object",
+            "properties": {
+              "error": { "$ref": "#/$defs/iteration_note" },
+              "n_observations": { "type": "integer", "minimum": 0 },
+              "coefficients": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "$ref": "#/$defs/card_name" },
+                    "coefficient": { "type": "number" },
+                    "lower": { "type": "number" },
+                    "upper": { "type": "number" },
+                    "impact_score": { "type": "number" }
+                  },
+                  "required": ["name", "coefficient", "lower", "upper", "impact_score"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
           }
         },
-        "required": [
-          "archetype",
-          "added",
-          "removed",
-          "summary"
-        ],
+        "required": ["archetype", "summary", "winrate_splitter", "card_impact"],
         "additionalProperties": false
       },
       "minItems": 1
@@ -159,33 +141,17 @@
       "items": {
         "type": "object",
         "properties": {
-          "archetype": {
-            "type": "string",
-            "minLength": 1
-          },
-          "finish": {
-            "type": "string",
-            "minLength": 1
-          },
+          "archetype": { "$ref": "#/$defs/archetype_name" },
+          "finish": { "$ref": "#/$defs/finish" },
           "key_cards": {
             "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "minItems": 1
+            "items": { "$ref": "#/$defs/card_name" },
+            "minItems": 1,
+            "maxItems": 4
           },
-          "summary": {
-            "type": "string",
-            "minLength": 1
-          }
+          "summary": { "$ref": "#/$defs/screen_summary" }
         },
-        "required": [
-          "archetype",
-          "finish",
-          "key_cards",
-          "summary"
-        ],
+        "required": ["archetype", "finish", "key_cards", "summary"],
         "additionalProperties": false
       },
       "minItems": 1
@@ -195,36 +161,19 @@
       "items": {
         "type": "object",
         "properties": {
-          "card": {
-            "type": "string",
-            "minLength": 1
-          },
-          "archetype": {
-            "type": "string",
-            "minLength": 1
-          },
-          "play_rate_pct": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100
-          },
-          "delta_pct": {
-            "type": "number",
-            "minimum": -100,
-            "maximum": 100
-          },
-          "summary": {
-            "type": "string",
-            "minLength": 1
+          "card": { "$ref": "#/$defs/card_name" },
+          "archetype": { "$ref": "#/$defs/archetype_name" },
+          "play_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+          "delta_pct": { "type": "number", "minimum": -100, "maximum": 100 },
+          "summary": { "$ref": "#/$defs/screen_summary" },
+          "keywords": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/keyword" },
+            "minItems": 2,
+            "maxItems": 3
           }
         },
-        "required": [
-          "card",
-          "archetype",
-          "play_rate_pct",
-          "delta_pct",
-          "summary"
-        ],
+        "required": ["card", "archetype", "play_rate_pct", "delta_pct", "summary"],
         "additionalProperties": false
       },
       "minItems": 1
@@ -238,25 +187,5 @@
     "pickup_decklists",
     "breakout_cards"
   ],
-  "additionalProperties": false,
-  "$defs": {
-    "card_count": {
-      "type": "object",
-      "properties": {
-        "card": {
-          "type": "string",
-          "minLength": 1
-        },
-        "count": {
-          "type": "integer",
-          "minimum": 1
-        }
-      },
-      "required": [
-        "card",
-        "count"
-      ],
-      "additionalProperties": false
-    }
-  }
+  "additionalProperties": false
 }

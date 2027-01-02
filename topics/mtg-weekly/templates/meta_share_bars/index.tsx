@@ -1,55 +1,113 @@
-import { getVisual, type TemplateProps, useEntrance, useTheme, visualData } from "@tsukaima/sdk";
+import {
+  getVisual,
+  type TemplateProps,
+  useActiveCue,
+  useEntrance,
+  useTheme,
+  visualData,
+} from "@tsukaima/sdk";
 import { AbsoluteFill } from "remotion";
+import { archetypeColor } from "../_shared/colors";
+import { CountUp } from "../_shared/CountUp";
 import { Delta } from "../_shared/Delta";
+import { FitText } from "../_shared/FitText";
+import { highlightOpacity } from "../_shared/highlight";
+import { PAGE_PADDING, PERCENT_SCALE } from "../_shared/layout";
+import { Title } from "../_shared/Title";
 
-const BAR_ENTRANCE_DELAY_FRAMES = 8;
-const BAR_ENTRANCE_STAGGER_FRAMES = 5;
-const PERCENT_SCALE = 100;
-const PCT_DISPLAY_DECIMALS = 1;
+const BAR_HEIGHT_PX = 44;
+const NAME_WIDTH_PX = 420;
+const VALUE_WIDTH_PX = 140;
+const RANK_WIDTH_PX = 88;
 
-type Row = { archetype: string; share_pct: number; delta_pct: number };
+type Row = {
+  id?: string;
+  archetype: string;
+  share_pct: number;
+  delta_pct: number;
+  previous_rank?: number;
+};
 
-function Bar({ row, max, index }: { row: Row; max: number; index: number }) {
-  const { colors } = useTheme();
-  const grow = useEntrance(BAR_ENTRANCE_DELAY_FRAMES + index * BAR_ENTRANCE_STAGGER_FRAMES);
+function Bar({
+  row,
+  max,
+  index,
+  active,
+  knownIds,
+}: {
+  row: Row;
+  max: number;
+  index: number;
+  active: string | null;
+  knownIds: string[];
+}) {
+  const theme = useTheme();
+  const grow = useEntrance(theme.motion.entrance_frames + index * theme.motion.stagger_frames);
+  const id = row.id ?? row.archetype;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 32, opacity: grow }}>
-      <div style={{ width: 460, fontSize: 38, fontWeight: 600 }}>{row.archetype}</div>
-      <div style={{ flex: 1, height: 52, background: colors.panel, borderRadius: 8, overflow: "hidden" }}>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: theme.spacing.md,
+        opacity: grow * highlightOpacity(active, id, knownIds),
+      }}
+    >
+      <div style={{ width: NAME_WIDTH_PX }}>
+        <FitText text={row.archetype} size={theme.type_scale.body} style={{ fontWeight: 600 }} />
+      </div>
+      <div
+        style={{
+          flex: 1,
+          height: BAR_HEIGHT_PX,
+          background: theme.colors.panel,
+          borderRadius: theme.radii.sm,
+          overflow: "hidden",
+          position: "relative",
+        }}
+      >
         <div
           style={{
             width: `${(row.share_pct / max) * PERCENT_SCALE * grow}%`,
             height: "100%",
-            background: index === 0 ? colors.accent : colors.secondary,
-            borderRadius: 8,
+            background: archetypeColor(row.archetype),
+            borderRadius: theme.radii.sm,
           }}
         />
       </div>
-      <div style={{ width: 150, textAlign: "right", fontSize: 40, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-        {(row.share_pct * grow).toFixed(PCT_DISPLAY_DECIMALS)}%
+      <div style={{ width: VALUE_WIDTH_PX, textAlign: "right", fontSize: theme.type_scale.body, fontWeight: 700 }}>
+        <CountUp value={row.share_pct} suffix="%" delay={theme.motion.entrance_frames} />
       </div>
-      <div style={{ width: 150, textAlign: "right" }}>
+      <div style={{ width: VALUE_WIDTH_PX, textAlign: "right" }}>
         <Delta value={row.delta_pct} />
+      </div>
+      <div style={{ width: RANK_WIDTH_PX, textAlign: "right", color: theme.colors.muted, fontSize: theme.type_scale.label }}>
+        {row.previous_rank ? `was #${row.previous_rank}` : ""}
       </div>
     </div>
   );
 }
 
 export default function MetaShareBars({ scene }: TemplateProps) {
-  const { colors } = useTheme();
   const visual = getVisual(scene, "chart");
   const { rows, subtitle } = visualData<{ rows: Row[]; subtitle?: string }>(visual);
-  const max = Math.max(1, ...rows.map((r) => r.share_pct));
+  const max = Math.max(1, ...rows.map((row) => row.share_pct));
+  const cue = useActiveCue();
+  const knownIds = rows.map((row) => row.id ?? row.archetype);
 
   return (
-    <AbsoluteFill style={{ padding: "80px 140px 0" }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 32, marginBottom: 56 }}>
-        <div style={{ fontSize: 72, fontWeight: 800 }}>{visual.caption}</div>
-        {subtitle && <div style={{ fontSize: 36, color: colors.muted }}>{subtitle}</div>}
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
-        {rows.map((row, i) => (
-          <Bar key={row.archetype} row={row} max={max} index={i} />
+    <AbsoluteFill style={{ padding: PAGE_PADDING }}>
+      <Title title={visual.caption} subtitle={subtitle} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+        {rows.map((row, index) => (
+          <Bar
+            key={row.archetype}
+            row={row}
+            max={max}
+            index={index}
+            active={cue?.target ?? null}
+            knownIds={knownIds}
+          />
         ))}
       </div>
     </AbsoluteFill>

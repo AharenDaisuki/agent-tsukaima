@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "description": "Matchup matrix for the main archetypes.",
+  "actions": ["highlight"],
+  "visuals": [
+    {
+      "kind": "chart",
+      "data_schema": {
+        "type": "object",
+        "properties": {
+          "subtitle": { "type": "string", "maxLength": 80 },
+          "decks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "archetype": { "$ref": "../../analysis.schema.json#/$defs/archetype_name" },
+                "win_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+                "matches": { "type": "integer", "minimum": 0 },
+                "cells": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "string" },
+                      "opponent": { "$ref": "../../analysis.schema.json#/$defs/archetype_name" },
+                      "mirror": { "type": "boolean" },
+                      "win_rate_pct": { "type": "number" },
+                      "matches": { "type": "integer" }
+                    },
+                    "required": ["opponent", "mirror"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["archetype", "win_rate_pct", "matches", "cells"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["decks"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

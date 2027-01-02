@@ -95,6 +95,18 @@ export function getRole(scene: Scene, role: string): Visual {
   return visual;
 }
 
+export function findRoles(scene: Scene, role: string): Visual[] {
+  return scene.visuals.filter((v) => v.role === role);
+}
+
+export function getRoles(scene: Scene, role: string): Visual[] {
+  const visuals = findRoles(scene, role);
+  if (visuals.length === 0) {
+    throw new Error(`Scene ${scene.id} needs visuals with role ${role} for ${scene.template}`);
+  }
+  return visuals;
+}
+
 export function visualData<T>(visual: Visual): T {
   return visual.data as T;
 }

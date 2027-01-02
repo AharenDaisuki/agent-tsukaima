@@ -33,6 +33,9 @@ def test_segments_and_duration(topic):
         "pickup_decklist",
         "silver_bullet",
     ]
+    required = {segment.id: segment.required_templates for segment in topic.episode.segments}
+    assert required["meta_share"] == ["meta_share_bars", "meta_share_scatter"]
+    assert required["win_rate"] == ["winrate_table", "matchup_matrix"]
 
 
 def test_fixture_is_consistent(topic):
@@ -45,7 +48,15 @@ def test_fixture_is_consistent(topic):
     paragraphs = [p for p in script.split("\n\n") if p.strip() and not p.startswith("#")]
     spoken = [strip_markers(p, topic.script_style.markers) for p in paragraphs]
     assert spoken == [s.narration for s in timeline.scenes]
-    assert timeline.scenes[1].visuals[0].data["rows"] == analysis.fields["meta_share"]
+    sample_rows = [
+        {key: row[key] for key in ("archetype", "share_pct", "delta_pct")}
+        for row in timeline.scenes[1].visuals[0].data["rows"]
+    ]
+    analysis_rows = [
+        {key: row[key] for key in ("archetype", "share_pct", "delta_pct")}
+        for row in analysis.fields["meta_share"]
+    ]
+    assert sample_rows == analysis_rows
 
 
 def test_only_cards_need_assets(topic):
@@ -53,28 +64,39 @@ def test_only_cards_need_assets(topic):
     assert needs == {"CARD": "required", "CHART": "none", "ARCHETYPE": "none"}
 
 
-def test_bindings_match_fixture(topic):
+def test_bindings_cover_implemented_templates(topic):
     analysis = Analysis.from_file(FIXTURES / "analysis.json")
     timeline = Timeline.from_file(FIXTURES / "timeline.json")
     candidates = build_candidates(topic, analysis)
-    scenes = [s for s in timeline.scenes if s.segment]
-    assert len(candidates) == len(scenes)
-    for candidate, scene in zip(candidates, scenes, strict=True):
-        assert (candidate.segment, candidate.template) == (scene.segment, scene.template)
-        [draft] = candidate.visuals
-        asset_id = draft.entity.id if draft.entity else None
-        assert draft.to_visual(asset_id) == scene.visuals[0]
+    templates = {(item.segment, item.template) for item in candidates}
+    assert ("meta_share", "meta_share_bars") in templates
+    assert ("silver_bullet", "card_focus") in templates
+    assert ("top8", "deck_list") in templates
+    assert ("win_rate", "winrate_table") in templates
+    assert ("win_rate", "matchup_matrix") in templates
+    assert ("deck_iteration", "iteration_signals") in templates
+    assert ("pickup_decklist", "deck_spotlight") in templates
+    sample_templates = {
+        (scene.segment, scene.template) for scene in timeline.scenes if scene.segment
+    }
+    assert sample_templates <= templates
+    prepare_timeline(timeline, topic, None)
 
 
 def test_meta_share_keeps_top_six(topic):
     analysis = Analysis.from_file(FIXTURES / "analysis.json")
     rows = analysis.fields["meta_share"]
-    expected = list(rows)
+    expected_names = [row["archetype"] for row in rows]
     analysis.fields["meta_share"] = [
         {"archetype": "Small", "share_pct": 1.0, "delta_pct": 0.0},
         *reversed(rows),
     ]
-    assert build_candidates(topic, analysis)[0].visuals[0].data["rows"] == expected
+    bars = next(
+        item for item in build_candidates(topic, analysis) if item.template == "meta_share_bars"
+    )
+    names = [row["archetype"] for row in bars.visuals[0].data["rows"]]
+    assert names[:5] == expected_names[:5]
+    assert names[-1] == "Other"
 
 
 def test_cropped_art_needs_credit(topic):

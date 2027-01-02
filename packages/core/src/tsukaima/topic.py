@@ -90,7 +90,12 @@ class Topic(_TopicFields):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
-        check_json_schema(self.analysis_schema, "analysis schema")
+        check_json_schema(
+            self.analysis_schema,
+            "analysis schema",
+            base_path=self.directory / "analysis.schema.json",
+            root=self.directory,
+        )
         properties = self.analysis_schema.get("properties")
         if not isinstance(properties, dict):
             raise ValueError("analysis schema must define `properties`")
@@ -102,7 +107,7 @@ class Topic(_TopicFields):
 
         known = self.scene_templates.ids()
         for segment in self.episode.segments:
-            for template in segment.templates:
+            for template in [*segment.templates, *segment.required_templates]:
                 if template not in known:
                     raise ValueError(f"segment {segment.id} uses unknown template {template}")
             for field in segment.analysis_fields:
@@ -158,7 +163,7 @@ def load_topic(
         )
 
     templates = (builtin_templates or SceneTemplates()).merged(
-        discover_templates(directory / "templates")
+        discover_templates(directory / "templates", schema_root=directory)
     )
     return Topic(
         **config.model_dump(exclude={"schema_version", "target_duration_sec"}),

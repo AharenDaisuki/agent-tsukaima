@@ -121,6 +121,12 @@ def test_required_fields(topic, analysis_data):
         Analysis.model_validate(analysis_data).validate_for(topic)
 
 
+def test_analysis_rejects_duplicate_entity_names(analysis_data):
+    analysis_data["entities"].append({"id": "alpha-2", "kind": "SUBJECT", "name": "Alpha"})
+    with pytest.raises(ValidationError, match="duplicate entity name"):
+        Analysis.model_validate(analysis_data)
+
+
 def test_analysis_enforces_language(topic, analysis_data):
     analysis_data["language"] = "fr"
     with pytest.raises(ContractError, match="language"):
@@ -198,7 +204,9 @@ def test_timeline_rejects_unsafe_paths(timeline_data, path):
         lambda d: d["scenes"][1].update(id="intro"),
         lambda d: d["scenes"][1]["visuals"][0].update(data={}),
         lambda d: d["scenes"][0]["visuals"][0].update(kind="image"),
-        lambda d: d["scenes"][2]["visuals"][1].update(role="left"),
+        lambda d: d["scenes"][0].update(
+            cues=[{"action": "highlight", "target": "x", "char_offset": 99}]
+        ),
     ],
 )
 def test_timeline_rejects_invalid_content(timeline_data, change):

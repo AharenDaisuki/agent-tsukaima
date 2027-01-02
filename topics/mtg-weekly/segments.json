@@ -8,12 +8,9 @@
       "required": true,
       "order": 1,
       "summary": "The eight decks that finished on top this week.",
-      "analysis_fields": [
-        "top8_decks"
-      ],
-      "templates": [
-        "deck_list"
-      ]
+      "analysis_fields": ["top8_decks"],
+      "templates": ["deck_list"],
+      "bindings": { "deck_list": "bindings:top8" }
     },
     {
       "id": "meta_share",
@@ -21,14 +18,12 @@
       "required": true,
       "order": 2,
       "summary": "How much of the field each archetype takes.",
-      "analysis_fields": [
-        "meta_share"
-      ],
-      "templates": [
-        "meta_share_bars"
-      ],
+      "analysis_fields": ["meta_share", "winrate_matrix"],
+      "templates": ["meta_share_bars", "meta_share_scatter"],
+      "required_templates": ["meta_share_bars", "meta_share_scatter"],
       "bindings": {
-        "meta_share_bars": "bindings:meta_share"
+        "meta_share_bars": "bindings:meta_share",
+        "meta_share_scatter": "bindings:meta_share_scatter"
       }
     },
     {
@@ -37,12 +32,14 @@
       "required": true,
       "order": 3,
       "summary": "Win rates of the main archetypes and their matchups.",
-      "analysis_fields": [
-        "winrate_matrix"
-      ],
-      "templates": [
-        "winrate_table"
-      ]
+      "analysis_fields": ["winrate_matrix", "meta_share"],
+      "templates": ["winrate_table", "matchup_matrix", "meta_share_scatter"],
+      "required_templates": ["winrate_table", "matchup_matrix"],
+      "bindings": {
+        "winrate_table": "bindings:winrate_table",
+        "matchup_matrix": "bindings:matchup_matrix",
+        "meta_share_scatter": "bindings:meta_share_scatter"
+      }
     },
     {
       "id": "deck_iteration",
@@ -50,12 +47,9 @@
       "required": true,
       "order": 4,
       "summary": "How established decks changed their builds.",
-      "analysis_fields": [
-        "deck_iteration"
-      ],
-      "templates": [
-        "deck_diff"
-      ]
+      "analysis_fields": ["deck_iteration"],
+      "templates": ["iteration_signals"],
+      "bindings": { "iteration_signals": "bindings:deck_iteration" }
     },
     {
       "id": "pickup_decklist",
@@ -63,12 +57,9 @@
       "required": true,
       "order": 5,
       "summary": "Unexpected decks that broke out this week.",
-      "analysis_fields": [
-        "pickup_decklists"
-      ],
-      "templates": [
-        "deck_list"
-      ]
+      "analysis_fields": ["pickup_decklists"],
+      "templates": ["deck_spotlight"],
+      "bindings": { "deck_spotlight": "bindings:pickup_decklists" }
     },
     {
       "id": "silver_bullet",
@@ -76,15 +67,9 @@
       "required": true,
       "order": 6,
       "summary": "Individual cards that broke out this week.",
-      "analysis_fields": [
-        "breakout_cards"
-      ],
-      "templates": [
-        "card_focus"
-      ],
-      "bindings": {
-        "card_focus": "bindings:breakout_cards"
-      }
+      "analysis_fields": ["breakout_cards"],
+      "templates": ["card_focus"],
+      "bindings": { "card_focus": "bindings:breakout_cards" }
     }
   ]
 }

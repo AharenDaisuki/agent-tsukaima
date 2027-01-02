@@ -36,6 +36,8 @@ Versions are the ones locked in [`uv.lock`](../uv.lock). Each script installs th
 | `edge-tts` | 7.4.3 | Synthesizes scene narration with Microsoft Edge voices | uv, Python | [`scripts/install/python/edge-tts.sh`](../scripts/install/python/edge-tts.sh) |
 | `python-dotenv` | 1.2.5 | Loads `.env` without overriding variables that are already set | uv, Python | [`scripts/install/python/python-dotenv.sh`](../scripts/install/python/python-dotenv.sh) |
 | `mcp` | 2.4.1 | Starts declared MCP servers over stdio and calls their tools | uv, Python | [`scripts/install/python/mcp.sh`](../scripts/install/python/mcp.sh) |
+| `langgraph` | 1.3.6 | Runs the fixed Analyst, Scriptwriter, and Director graph | uv, Python | [`scripts/install/python/langgraph.sh`](../scripts/install/python/langgraph.sh) |
+| `openai` | 3.77.0 | Calls an OpenAI-compatible chat model | uv, Python | [`scripts/install/python/openai.sh`](../scripts/install/python/openai.sh) |
 | `pytest` | 9.2.0 | Runs tests (development) | uv, Python | [`scripts/install/python/pytest.sh`](../scripts/install/python/pytest.sh) |
 | `ruff` | 0.17.8 | Lints and formats Python code (development) | uv, Python | [`scripts/install/python/ruff.sh`](../scripts/install/python/ruff.sh) |
 | `tsukaima` | 0.1.0 (local) | Provides the `tsukaima` command from `packages/core` | uv, Python, `typer`, `pydantic`, `jsonschema` | [`scripts/install/python/tsukaima.sh`](../scripts/install/python/tsukaima.sh) |
@@ -50,6 +52,7 @@ Versions are pinned in [`packages/render/package.json`](../packages/render/packa
 | `react-dom` | 19.2.3 | Renders React components to the DOM | Node.js, pnpm | [`scripts/install/node/react-dom.sh`](../scripts/install/node/react-dom.sh) |
 | `remotion` | 4.0.552 | Defines video compositions | Node.js, pnpm | [`scripts/install/node/remotion.sh`](../scripts/install/node/remotion.sh) |
 | `@remotion/cli` | 4.0.552 | Runs Remotion Studio and renders videos | Node.js, pnpm | [`scripts/install/node/remotion-cli.sh`](../scripts/install/node/remotion-cli.sh) |
+| `@remotion/google-fonts` | 4.0.552 | Loads open-license title and body fonts before the first frame | Node.js, pnpm, Remotion | [`scripts/install/node/remotion-google-fonts.sh`](../scripts/install/node/remotion-google-fonts.sh) |
 | `typescript` | 5.9.3 | Type-checks the render code (development) | Node.js, pnpm | [`scripts/install/node/typescript.sh`](../scripts/install/node/typescript.sh) |
 | `@types/react` | 19.2.7 | Type definitions for React (development) | Node.js, pnpm | [`scripts/install/node/types-react.sh`](../scripts/install/node/types-react.sh) |
 | `@types/react-dom` | 19.2.3 | Type definitions for React DOM (development) | Node.js, pnpm | [`scripts/install/node/types-react-dom.sh`](../scripts/install/node/types-react-dom.sh) |

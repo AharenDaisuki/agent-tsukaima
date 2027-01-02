@@ -8,6 +8,17 @@ from pydantic import Field
 from tsukaima.base import Contract, ContractError, Text, VersionedContract, read_json
 
 BUILTIN_TRANSITIONS = ("cut", "fade", "slide")
+DEFAULT_TITLE_SIZE_PX = 72
+DEFAULT_HEADING_SIZE_PX = 48
+DEFAULT_BODY_SIZE_PX = 36
+DEFAULT_LABEL_SIZE_PX = 28
+DEFAULT_SPACE_SM_PX = 16
+DEFAULT_SPACE_MD_PX = 32
+DEFAULT_SPACE_LG_PX = 56
+DEFAULT_RADIUS_SM_PX = 8
+DEFAULT_RADIUS_MD_PX = 16
+DEFAULT_ENTRANCE_FRAMES = 12
+DEFAULT_STAGGER_FRAMES = 5
 
 
 class Colors(Contract):
@@ -27,10 +38,38 @@ class NarrationStyle(Contract):
     background: Text
 
 
+class TypeScale(Contract):
+    title: int = Field(default=DEFAULT_TITLE_SIZE_PX, gt=0)
+    heading: int = Field(default=DEFAULT_HEADING_SIZE_PX, gt=0)
+    body: int = Field(default=DEFAULT_BODY_SIZE_PX, gt=0)
+    label: int = Field(default=DEFAULT_LABEL_SIZE_PX, gt=0)
+
+
+class Spacing(Contract):
+    sm: int = Field(default=DEFAULT_SPACE_SM_PX, ge=0)
+    md: int = Field(default=DEFAULT_SPACE_MD_PX, ge=0)
+    lg: int = Field(default=DEFAULT_SPACE_LG_PX, ge=0)
+
+
+class Radii(Contract):
+    sm: int = Field(default=DEFAULT_RADIUS_SM_PX, ge=0)
+    md: int = Field(default=DEFAULT_RADIUS_MD_PX, ge=0)
+
+
+class Motion(Contract):
+    entrance_frames: int = Field(default=DEFAULT_ENTRANCE_FRAMES, ge=0)
+    stagger_frames: int = Field(default=DEFAULT_STAGGER_FRAMES, ge=0)
+
+
 class Theme(VersionedContract):
     colors: Colors
     background: Text
     font_family: Text
+    title_font_family: Text | None = None
+    type_scale: TypeScale = TypeScale()
+    spacing: Spacing = Spacing()
+    radii: Radii = Radii()
+    motion: Motion = Motion()
     narration: NarrationStyle
     transition_ms: int = Field(ge=0)
 

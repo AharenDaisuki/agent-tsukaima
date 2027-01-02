@@ -39,6 +39,7 @@ class Segment(Contract):
     summary: Text
     analysis_fields: list[Slug] = Field(min_length=1)
     templates: list[Slug] = Field(min_length=1)
+    required_templates: list[Slug] = []
     bindings: dict[Slug, EntryPoint] = {}
 
     @model_validator(mode="after")
@@ -47,6 +48,12 @@ class Segment(Contract):
             if template not in self.templates:
                 raise ValueError(
                     f"segment {self.id} binds template {template}, which it does not list"
+                )
+        ensure_unique(self.required_templates, f"required template in {self.id}")
+        for template in self.required_templates:
+            if template not in self.templates:
+                raise ValueError(
+                    f"segment {self.id} requires template {template}, which it does not list"
                 )
         return self
 

@@ -162,19 +162,32 @@
     "deck_iteration": [
       {
         "archetype": "Mono-Green Landfall",
-        "added": [
+        "summary": "Snakeskin Veil lists sit a little higher in this online sample, but the split is not a conclusion.",
+        "insufficient": false,
+        "winrate_splitter": [
           {
             "card": "Snakeskin Veil",
-            "count": 2
+            "effect_pct": 4.2,
+            "adjusted_p": 0.18,
+            "level": 0,
+            "best_group": "2+",
+            "worst_group": "0-1",
+            "total_matches": 86,
+            "min_group_size": 28
           }
         ],
-        "removed": [
-          {
-            "card": "Overprotect",
-            "count": 2
-          }
-        ],
-        "summary": "Cheaper protection frees up mana on early turns."
+        "card_impact": {
+          "n_observations": 86,
+          "coefficients": [
+            {
+              "name": "Snakeskin Veil",
+              "coefficient": 0.12,
+              "lower": -0.04,
+              "upper": 0.28,
+              "impact_score": 6
+            }
+          ]
+        }
       }
     ],
     "pickup_decklists": [
@@ -193,7 +206,8 @@
         "archetype": "Mono-Green Landfall",
         "play_rate_pct": 12.5,
         "delta_pct": 4.6,
-        "summary": "One mana keeps a key threat safe from removal."
+        "summary": "One mana keeps a key threat safe from removal.",
+        "keywords": ["protection", "one mana", "landfall"]
       },
       {
         "card": "Monastery Swiftspear",

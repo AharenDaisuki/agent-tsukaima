@@ -11,7 +11,12 @@
     "negative": "#f87171"
   },
   "background": "#111111",
-  "font_family": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+  "font_family": "\"Source Sans Three\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+  "title_font_family": "\"Source Serif Four\", Georgia, serif",
+  "type_scale": { "title": 72, "heading": 48, "body": 36, "label": 28 },
+  "spacing": { "sm": 16, "md": 32, "lg": 56 },
+  "radii": { "sm": 8, "md": 16 },
+  "motion": { "entrance_frames": 12, "stagger_frames": 5 },
   "narration": {
     "height": 220,
     "font_size": 38,

@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "description": "Bars.",
+  "actions": ["highlight"],
   "visuals": [
     {
       "kind": "chart",

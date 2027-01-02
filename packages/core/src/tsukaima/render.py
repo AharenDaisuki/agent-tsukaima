@@ -89,6 +89,7 @@ def prepare_timeline(
                         f"scene {scene.id}: asset {visual.asset_id} is {media_type}, not an image"
                     )
         template.check_scene(scene, prepared.assets)
+        template.check_cues(scene)
 
         if scene.duration_frames is None:
             if scene.duration_ms is None:

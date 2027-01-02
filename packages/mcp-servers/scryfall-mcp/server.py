@@ -30,9 +30,9 @@ def _client() -> Scryfall:
 
 
 @mcp.tool()
-def resolve_card(name: str) -> list[dict]:
-    """Find printings of a card by its source-language name."""
-    return _client().resolve_card(name)
+def resolve_card(name: str, all_prints: bool = False) -> list[dict]:
+    """Find the default printing of a card. Set all_prints to list every printing."""
+    return _client().resolve_card(name, all_prints=all_prints)
 
 
 @mcp.tool()

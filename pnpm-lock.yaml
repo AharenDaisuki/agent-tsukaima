@@ -190,6 +190,9 @@ importers:
       '@remotion/cli':
         specifier: 4.0.552
         version: 4.0.552(postcss@8.5.35)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(supports-color@8.1.1)(typescript@5.9.3)
+      '@remotion/google-fonts':
+        specifier: 4.0.552
+        version: 4.0.552(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       react:
         specifier: 19.2.3
         version: 19.2.3
@@ -560,6 +563,9 @@ packages:
 
   '@remotion/elevenlabs@4.0.552':
     resolution: {integrity: sha512-7pLdKzO1FIS34jdA06/M++sYjLTqQMDSgx/PlavCKLTW9lUjBDJrPnbDusn/Hihi27WdAmd/l9ACARztp81WIA==}
+
+  '@remotion/google-fonts@4.0.552':
+    resolution: {integrity: sha512-kIdluGIThtbsT9QcU5XjxbUXr65PhKSFRwIq8xF+7rNsE71GA5n6G20pY6DYlajh+aiTzeKjYw9D3mmYz+PTxQ==}
 
   '@remotion/licensing@4.0.552':
     resolution: {integrity: sha512-mpj1BeRZlmV22ECY0FnIBL7Wl814DsgZKrc9cXLy0NAuHTKq+bENp+3+SWcWn+zoJ1xbkMvxvl/E/pTS8f3E9w==}
@@ -1889,6 +1895,13 @@ snapshots:
     dependencies:
       '@remotion/captions': 4.0.552
       zod: 4.6.7
+
+  '@remotion/google-fonts@4.0.552(react-dom@19.2.3(react@19.2.3))(react@19.2.3)':
+    dependencies:
+      remotion: 4.0.552(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+    transitivePeerDependencies:
+      - react
+      - react-dom
 
   '@remotion/licensing@4.0.552': {}
 

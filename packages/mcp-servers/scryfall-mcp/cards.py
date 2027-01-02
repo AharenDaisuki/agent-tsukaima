@@ -115,12 +115,14 @@ class Scryfall:
         self._last: dict[str, float] = {}
         self._cards: dict[str, dict[str, Any]] = {}
 
-    def resolve_card(self, name: str) -> list[dict[str, Any]]:
+    def resolve_card(self, name: str, all_prints: bool = False) -> list[dict[str, Any]]:
         if not name.strip():
             raise ContractError("card name must not be empty")
         card = self._named("exact", name) or self._named("fuzzy", name)
         if card is None:
             return []
+        if not all_prints:
+            return [self._candidate(card)]
         prints = self._prints(card["name"])
         ordered = [card]
         seen = {card["id"]}

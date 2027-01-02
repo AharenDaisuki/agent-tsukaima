@@ -35,10 +35,20 @@ export type DurationRange = {
 
 export type JsonValue = unknown;
 
+export type Motion = {
+  entrance_frames: number;
+  stagger_frames: number;
+};
+
 export type NarrationStyle = {
   height: number;
   font_size: number;
   background: string;
+};
+
+export type Radii = {
+  sm: number;
+  md: number;
 };
 
 export type Scene = {
@@ -61,6 +71,12 @@ export type Scene = {
   duration_frames: number | null;
 };
 
+export type Spacing = {
+  sm: number;
+  md: number;
+  lg: number;
+};
+
 export type Subtitle = {
   text: string;
   start_ms: number;
@@ -72,6 +88,11 @@ export type Theme = {
   colors: Colors;
   background: string;
   font_family: string;
+  title_font_family: string | null;
+  type_scale: TypeScale;
+  spacing: Spacing;
+  radii: Radii;
+  motion: Motion;
   narration: NarrationStyle;
   transition_ms: number;
 };
@@ -87,6 +108,13 @@ export type Timeline = {
   assets: Record<string, Asset>;
   audio_path: string | null;
   scenes: Array<Scene>;
+};
+
+export type TypeScale = {
+  title: number;
+  heading: number;
+  body: number;
+  label: number;
 };
 
 export type Visual = {
